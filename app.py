@@ -3,25 +3,64 @@ import pandas as pd
 from datetime import datetime
 import base64
 
-st.set_page_config(page_title="Auto Invoice Club Renang", layout="wide")
+st.set_page_config(page_title="Auto Invoice & Kwitansi KCW", layout="wide")
+
 
 def terbilang(n):
-    angka = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"]
-    if n < 12: return angka[int(n)]
-    elif n < 20: return terbilang(n - 10) + " Belas"
-    elif n < 100: return terbilang(n // 10) + (" Puluh " + terbilang(n % 10) if n % 10 != 0 else " Puluh")
-    elif n < 200: return "Seratus " + terbilang(n - 100)
-    elif n < 1000: return terbilang(n // 100) + " Ratus " + terbilang(n % 100)
-    elif n < 2000: return "Seribu " + terbilang(n - 1000)
-    elif n < 1000000: return terbilang(n // 1000) + " Ribu " + terbilang(n % 1000)
-    elif n < 1000000000: return terbilang(n // 1000000) + " Juta " + terbilang(n % 1000000)
-    else: return str(n)
+    angka = [
+        "",
+        "Satu",
+        "Dua",
+        "Tiga",
+        "Empat",
+        "Lima",
+        "Enam",
+        "Tujuh",
+        "Delapan",
+        "Sembilan",
+        "Sepuluh",
+        "Sebelas",
+    ]
+    n = int(round(float(n)))
+    if n < 0:
+        return "Minus " + terbilang(-n)
+    if n == 0:
+        return "Nol"
+    if n < 12:
+        return angka[n]
+    elif n < 20:
+        return terbilang(n - 10) + " Belas"
+    elif n < 100:
+        return terbilang(n // 10) + (
+            " Puluh " + terbilang(n % 10) if n % 10 != 0 else " Puluh"
+        )
+    elif n < 200:
+        return "Seratus " + terbilang(n - 100)
+    elif n < 1000:
+        return terbilang(n // 100) + " Ratus " + terbilang(n % 100)
+    elif n < 2000:
+        return "Seribu " + terbilang(n - 1000)
+    elif n < 1000000:
+        return terbilang(n // 1000) + " Ribu " + terbilang(n % 1000)
+    elif n < 1000000000:
+        return terbilang(n // 1000000) + " Juta " + terbilang(n % 1000000)
+    else:
+        return str(n)
+
 
 def format_rupiah(angka):
-    return f"Rp {angka:,.0f}".replace(",", ".")
+    return f"Rp {float(angka):,.0f}".replace(",", ".")
 
-# --- CSS PREVIEW BERWARNA & ELEGAN ---
-st.markdown("""
+
+def clean_filename(text):
+    return "".join(c for c in str(text) if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
+
+
+qris_direct_url = "https://lh3.googleusercontent.com/d/1ieFAk4P8UMt_I0Ue30ztC7JPX9RTi1Rz"
+
+# --- CSS GLOBAL ---
+st.markdown(
+    """
     <style>
     .preview-box * { box-sizing: border-box; }
     .preview-box { 
@@ -50,7 +89,130 @@ st.markdown("""
     .signature-box { margin-top: 25px; display: flex; justify-content: space-between; text-align: center; font-size: 13.5px; }
     .footer-note { margin-top: 15px; font-size: 10px; text-align: center; font-style: italic; color: #666; border-top: 1px dashed #ccc; padding-top: 8px; }
     .label-header { color: #005f8c; font-weight: bold; font-size: 14px; text-transform: uppercase; margin-bottom: 4px; display: inline-block;}
-    
+
+    /* --- STYLE KWITANSI TRANSAKSI --- */
+    .kwitansi-box * { box-sizing: border-box; }
+    .kwitansi-box {
+        width: 100%;
+        max-width: 720px;
+        margin: auto;
+        padding: 20px 26px;
+        background: linear-gradient(180deg, #eef6fc 0%, #f7fbff 100%);
+        border: 2px solid #2b6cb0;
+        border-radius: 8px;
+        box-shadow: 0 4px 14px rgba(0, 50, 100, 0.12);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        color: #1a365d;
+        position: relative;
+    }
+    .kwitansi-kop {
+        text-align: center;
+        border-bottom: 2px double #2b6cb0;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+    }
+    .kwitansi-kop-nama {
+        font-size: 20px;
+        font-weight: 900;
+        color: #1e4e8c;
+        letter-spacing: 0.6px;
+        line-height: 1.2;
+    }
+    .kwitansi-kop-alamat {
+        font-size: 11px;
+        color: #2c5282;
+        margin-top: 2px;
+    }
+    .kwitansi-body-wrap {
+        display: flex;
+        gap: 16px;
+        align-items: stretch;
+    }
+    .kwitansi-left {
+        width: 155px;
+        flex-shrink: 0;
+        border-right: 1.5px dashed #6390c4;
+        padding-right: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .kwitansi-right {
+        flex: 1;
+        min-width: 0;
+    }
+    .kwitansi-title-vert {
+        text-align: center;
+        font-weight: 900;
+        font-size: 17px;
+        letter-spacing: 3px;
+        color: #1e4e8c;
+        border: 1.5px solid #2b6cb0;
+        background-color: #dcebfa;
+        padding: 5px 4px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+    .kwitansi-row {
+        display: flex;
+        align-items: baseline;
+        margin-bottom: 9px;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    .kwitansi-label {
+        width: 132px;
+        flex-shrink: 0;
+        font-weight: 600;
+        color: #1a365d;
+    }
+    .kwitansi-colon {
+        width: 12px;
+        flex-shrink: 0;
+        font-weight: bold;
+    }
+    .kwitansi-val {
+        flex: 1;
+        border-bottom: 1.5px solid #2b6cb0;
+        padding: 1px 6px 2px 6px;
+        min-height: 22px;
+        font-weight: 600;
+        color: #0f294a;
+    }
+    .kwitansi-terbilang-box {
+        background-color: #e3f0fc;
+        border: 1px solid #90cdf4;
+        border-left: 4px solid #1e4e8c;
+        padding: 5px 8px;
+        font-style: italic;
+        font-weight: 600;
+        border-radius: 3px;
+    }
+    .kwitansi-nominal-box {
+        background-color: #dcebfa;
+        border: 1.5px solid #2b6cb0;
+        border-radius: 4px;
+        padding: 7px 8px;
+        font-size: 15px;
+        font-weight: 900;
+        color: #102a43;
+        text-align: left;
+        margin-top: 6px;
+    }
+    .stempel-lunas {
+        display: inline-block;
+        color: #1d4ed8;
+        border: 2.5px solid #1d4ed8;
+        border-radius: 6px;
+        padding: 2px 10px;
+        font-weight: 900;
+        font-size: 13px;
+        letter-spacing: 2px;
+        transform: rotate(-10deg);
+        background-color: rgba(219, 234, 254, 0.55);
+        margin-top: 6px;
+    }
+
     @media print {
         * {
             -webkit-print-color-adjust: exact !important;
@@ -58,140 +220,13 @@ st.markdown("""
         }
     }
     </style>
-""", unsafe_allow_html=True)
+    """,
+    unsafe_allow_html=True,
+)
 
-col_input, col_preview = st.columns([1, 2])
 
-jml_peserta = 0
-total_bayar = 0
-
-with col_input:
-    st.header("📂 1. Upload Data")
-    uploaded_file = st.file_uploader("Upload Excel (.xlsx/.xls)", type=["xlsx", "xls"])
-
-    st.header("📝 2. Pengaturan")
-    status_pembayaran = st.radio("Status Dokumen", ["LUNAS", "BELUM LUNAS"], horizontal=True)
-
-    default_club_name = "Nama Club..."
-    if uploaded_file is not None:
-        try:
-            df_raw = pd.read_excel(uploaded_file, header=None)
-            header_row_idx = -1
-            for i in range(min(20, len(df_raw))):
-                row_str = df_raw.iloc[i].astype(str).str.upper().values
-                if any('NAMA' in str(val) for val in row_str) and (any('HARGA' in str(val) for val in row_str) or any('JUMLAH' in str(val) for val in row_str)):
-                    header_row_idx = i
-                    break
-
-            if header_row_idx != -1:
-                df_raw.columns = df_raw.iloc[header_row_idx]
-                df = df_raw.iloc[header_row_idx + 1:].reset_index(drop=True)
-                
-                # Deteksi kolom nama siswa dan kolom nominal (JUMLAH / HARGA)
-                col_nama = [col for col in df.columns if 'NAMA' in str(col).upper()]
-                col_nominal = [col for col in df.columns if 'JUMLAH' in str(col).upper() or 'HARGA' in str(col).upper()]
-                
-                if col_nama and col_nominal:
-                    valid_rows = df[df[col_nama[0]].notna()].copy()
-                    valid_rows = valid_rows[~valid_rows[col_nama[0]].astype(str).str.contains("JUMLAH|NAMA", case=False)]
-                    jml_peserta = len(valid_rows)
-                    
-                    # Membersihkan dan menjumlahkan nilai dari kolom nominal secara aman
-                    cleaned_nominal = valid_rows[col_nominal[0]].astype(str).str.replace(r'[^0-9]', '', regex=True)
-                    cleaned_nominal = pd.to_numeric(cleaned_nominal, errors='coerce').fillna(0)
-                    total_bayar = cleaned_nominal.sum()
-                else:
-                    jml_peserta = max(0, len(df_raw) - 1)
-                    total_bayar = 0
-            else:
-                jml_peserta = max(0, len(df_raw) - 1)
-                total_bayar = 0
-
-            st.success(f"✅ Data Terbaca! Peserta: **{jml_peserta}** | Total Tagihan: **{format_rupiah(total_bayar)}**")
-            default_club_name = uploaded_file.name.replace(".xlsx", "").replace(".xls", "").replace("REKAP KEHADIRAN", "").replace("LAPORAN KEHADIRAN", "").replace("OKTOBER 2026", "").strip().upper()
-        except Exception as e:
-            st.error(f"Gagal membaca Excel: {e}")
-
-    no_invoice = st.text_input("No. Invoice", f"INV-KCW-{datetime.today().year}-{datetime.today().month:02d}-XXX")
-    tgl_bayar = st.date_input("Tanggal Dokumen", datetime.today())
-    nama_club = st.text_input("Nama Club Renang", default_club_name)
-    nama_pj = st.text_input("Nama Penanggung Jawab", "Bpk/Ibu ...")
-    no_kontak = st.text_input("Nomor Kontak", "-")
-
-    keterangan_tabel = st.text_input("Keterangan di Tabel", "Pembayaran bulanan club renang")
-    periode = st.text_input("Periode Latihan", "Oktober 2026")
-    
-    total_bayar = st.number_input("Total Pembayaran Akhir (Rp)", value=float(total_bayar))
-
-    if status_pembayaran == "LUNAS":
-        metode = st.radio("Metode Pembayaran", ["Tunai", "Transfer", "QRIS"], horizontal=True)
-        referensi = st.text_input("Keterangan / Ref. Pembayaran", "-")
-    else:
-        metode = "Transfer"
-        referensi = "-"
-
-    petugas = st.text_input("Penerima/Petugas", "Admin KCW")
-
-teks_terbilang = (terbilang(total_bayar) + " Rupiah").strip().title()
-
-cb_tunai = "&#9745;" if metode == "Tunai" else "&#9744;"
-cb_transfer = "&#9745;" if metode == "Transfer" else "&#9744;"
-cb_qris = "&#9745;" if metode == "QRIS" else "&#9744;"
-
-qris_direct_url = "https://lh3.googleusercontent.com/d/1JOS14LsBavoY1RujGfkQ15Z30AMTHRR4"
-
-clean_club = "".join(c for c in nama_club if c.isalnum() or c in (' ', '_', '-')).strip().replace(" ", "_")
-clean_inv = "".join(c for c in no_invoice if c.isalnum() or c in (' ', '_', '-')).strip().replace(" ", "_")
-safe_filename = f"{clean_club}_{clean_inv}.pdf"
-
-if status_pembayaran == "LUNAS":
-    judul_dokumen = "BUKTI PEMBAYARAN BULANAN CLUB RENANG <br> INVOICE PEMBAYARAN DITERIMA"
-    label_status = '<span style="background-color: #28a745 !important; color: white !important; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">LUNAS &check;</span>'
-    label_tanggal = "TANGGAL PEMBAYARAN"
-    label_penerima = "DITERIMA DARI:"
-    teks_penutup = "Terima kasih telah memilih Kaumpandak City Waterpark sebagai tempat latihan club renang Anda."
-    teks_footer = "Dokumen ini merupakan bukti pembayaran yang sah setelah pembayaran diterima oleh pihak pengelola."
-
-    metode_pembayaran_html = f"""<table class="no-border" style="margin-bottom: 8px;"><tr><td width="30%"><strong>METODE PEMBAYARAN</strong></td><td width="5%">:</td><td>{cb_tunai} Tunai &nbsp;&nbsp; {cb_transfer} Transfer &nbsp;&nbsp; {cb_qris} QRIS</td></tr><tr><td>Keterangan / Ref. Pembayaran</td><td>:</td><td>{referensi}</td></tr><tr><td><strong>TOTAL DIBAYAR</strong></td><td>:</td><td><strong style="color: #008CBA !important; font-size: 14.5px;">{format_rupiah(total_bayar)}</strong></td></tr><tr><td><strong>Terbilang</strong></td><td>:</td><td><em>{teks_terbilang}</em></td></tr></table>"""
-    info_pembayaran_html = ""
-    penutup_html = f"""<p style="margin-top:10px; margin-bottom: 10px; font-weight: bold; color: #005f8c !important;">{teks_penutup}</p>"""
-else:
-    judul_dokumen = "TAGIHAN PEMBAYARAN BULANAN CLUB RENANG <br> INVOICE MENUNGGU PEMBAYARAN"
-    label_status = '<span style="background-color: #dc3545 !important; color: white !important; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">BELUM LUNAS &#9203;</span>'
-    label_tanggal = "TANGGAL INVOICE"
-    label_penerima = "DITAGIHKAN KEPADA:"
-    teks_penutup = "Terima kasih atas perhatian dan kerjasamanya."
-    teks_footer = "Dokumen ini merupakan rincian tagihan resmi yang diterbitkan oleh manajemen Kaumpandak City Waterpark."
-
-    metode_pembayaran_html = f"""<table class="no-border" style="margin-bottom: 8px;"><tr><td width="30%"><strong>TOTAL TAGIHAN</strong></td><td width="5%">:</td><td><strong style="color: #dc3545 !important; font-size: 14.5px;">{format_rupiah(total_bayar)}</strong></td></tr><tr><td><strong>Terbilang</strong></td><td>:</td><td><em>{teks_terbilang}</em></td></tr></table>"""
-
-    # --- TATA LETAK PRESISI ---
-    info_pembayaran_html = f"""
-    <p style="margin-top:6px; margin-bottom: 4px; font-weight: bold;">Mohon segera melakukan pelunasan tagihan melalui informasi pembayaran di bawah ini:</p>
-    <table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-bottom: 10px;">
-        <tr>
-            <td style="width: 55%; padding: 10px 12px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 12px; line-height: 18px;">
-                <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128179; TRANSFER BANK:</div>
-                &bull; Bank BNI<br>
-                &bull; No. Rek: <b>1982336253</b><br>
-                &bull; a.n. DARA IWANA YUNANITA
-            </td>
-            <td style="width: 45%; padding: 10px 12px; vertical-align: top; border: none; text-align: center; font-size: 12px;">
-                <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128241; PEMBAYARAN QRIS:</div>
-                <img src="{qris_direct_url}" width="48" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br>
-                <span style="font-size: 8.5px; color: #666;">Scan untuk Membayar</span>
-            </td>
-        </tr>
-    </table>
-    """
-    penutup_html = f"""<p style="margin-top:8px; margin-bottom: 8px;">{teks_penutup}</p>"""
-
-isi_invoice = f"""<div class="preview-box"><div class="header-title">KAUMPANDAK CITY WATERPARK</div><div class="sub-title">{judul_dokumen}</div><table class="no-border" style="margin-bottom: 12px;"><tr><td width="30%"><strong>NO. INVOICE</strong></td><td width="5%">:</td><td>{no_invoice}</td></tr><tr><td><strong>STATUS PEMBAYARAN</strong></td><td>:</td><td>{label_status}</td></tr><tr><td><strong>{label_tanggal}</strong></td><td>:</td><td>{tgl_bayar.strftime("%d %b %Y")}</td></tr></table><span class="label-header">{label_penerima}</span><table class="no-border" style="margin-bottom: 12px; border-left: 3px solid #008CBA; background-color: #fcfcfc !important;"><tr><td width="30%">Nama Club Renang</td><td width="5%">:</td><td><strong>{nama_club}</strong></td></tr><tr><td>Nama Penanggung Jawab</td><td>:</td><td>{nama_pj}</td></tr><tr><td>Nomor Kontak</td><td>:</td><td>{no_kontak}</td></tr></table><span class="label-header">RINCIAN PEMBAYARAN:</span><table class="main-table"><tr><th width="8%" style="text-align: center; white-space: nowrap;">NO.</th><th width="37%">KETERANGAN</th><th width="15%" style="text-align: center;">PESERTA</th><th width="15%" style="text-align: center;">PERIODE</th><th width="25%" style="text-align: right; padding-right: 15px;">TOTAL</th></tr><tr><td style="text-align: center;">1</td><td>{keterangan_tabel}</td><td style="text-align: center;">{jml_peserta} orang</td><td style="text-align: center;">{periode}</td><td style="text-align: right; padding-right: 15px;">{format_rupiah(total_bayar)}</td></tr></table>{metode_pembayaran_html}{info_pembayaran_html}{penutup_html}<div class="signature-box"><div><p>PENERIMA / PETUGAS</p><br><br><br><p>( <strong>{petugas}</strong> )</p></div><div><p>PENGELOLA KAUMPANDAK CITY WATERPARK</p><br><br><br><p>( ........................................ )</p></div></div><div class="footer-note">{teks_footer}</div></div>"""
-isi_invoice_js = isi_invoice.replace('\n', ' ').replace('\r', '').replace('"', '\\"')
-
-with col_preview:
-    st.header("📄 3. Preview & Cetak")
-
+def render_print_button(html_content, filename, styles_extra=""):
+    js_content = html_content.replace("\n", " ").replace("\r", "").replace('"', '\\"')
     js_print_code = f"""
     <!DOCTYPE html>
     <html>
@@ -209,11 +244,11 @@ with col_preview:
     </style>
     </head>
     <body>
-    <button class="btn-print" onclick="printInvoice()">🖨️ CETAK INVOICE SEKARANG (PRINT)</button>
+    <button class="btn-print" onclick="printDoc()">🖨️ CETAK DOKUMEN SEKARANG (PRINT)</button>
     <script>
-    function printInvoice() {{
+    function printDoc() {{
         var printWindow = window.open('', '_blank');
-        printWindow.document.write('<html><head><meta charset="utf-8"><title>{safe_filename}</title>');
+        printWindow.document.write('<html><head><meta charset="utf-8"><title>{filename}</title>');
         printWindow.document.write('<style>');
         printWindow.document.write('* {{ box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }}');
         printWindow.document.write('@page {{ size: A4 portrait; margin: 10mm; }} ');
@@ -228,8 +263,9 @@ with col_preview:
         printWindow.document.write('.signature-box {{ margin-top: 25px; display: flex; justify-content: space-between; text-align: center; font-size: 13.5px; }} ');
         printWindow.document.write('.footer-note {{ margin-top: 15px; font-size: 10px; text-align: center; font-style: italic; color: #666; border-top: 1px dashed #ccc; padding-top: 8px; }}');
         printWindow.document.write('.label-header {{ color: #005f8c; font-weight: bold; font-size: 14px; text-transform: uppercase; margin-bottom: 4px; display: inline-block; }}');
-        printWindow.document.write('</style></head><body onload="document.title=&quot;{safe_filename}&quot;; window.print(); window.close();">');
-        printWindow.document.write("{isi_invoice_js}");
+        printWindow.document.write(`{styles_extra}`);
+        printWindow.document.write('</style></head><body onload="document.title=&quot;{filename}&quot;; window.print(); window.close();">');
+        printWindow.document.write("{js_content}");
         printWindow.document.write('</body></html>');
         printWindow.document.close();
     }}
@@ -237,8 +273,341 @@ with col_preview:
     </body>
     </html>
     """
+    b64_iframe = base64.b64encode(js_print_code.encode("utf-8")).decode("utf-8")
+    st.markdown(
+        f'<iframe src="data:text/html;base64,{b64_iframe}" width="100%" height="70" style="border:none; overflow:hidden;" scrolling="no"></iframe>',
+        unsafe_allow_html=True,
+    )
 
-    b64_iframe = base64.b64encode(js_print_code.encode('utf-8')).decode('utf-8')
-    st.markdown(f'<iframe src="data:text/html;base64,{b64_iframe}" width="100%" height="70" style="border:none; overflow:hidden;" scrolling="no"></iframe>', unsafe_allow_html=True)
-    
-    st.markdown(f'<div class="preview-box">{isi_invoice}</div>', unsafe_allow_html=True)
+
+tab_invoice, tab_kwitansi = st.tabs(
+    ["📄 Invoice Club Renang (Excel)", "🧾 Kwitansi Transaksi"]
+)
+
+# =====================================================================
+# TAB 1: INVOICE CLUB RENANG (FORMAT EXCEL: NO, HARI, TANGGAL, NAMA SISWA, JUMLAH)
+# =====================================================================
+with tab_invoice:
+    col_input, col_preview = st.columns([1, 2])
+
+    jml_peserta = 0
+    total_bayar = 0.0
+
+    with col_input:
+        st.header("📂 1. Upload Data")
+        uploaded_file = st.file_uploader("Upload Excel (.xlsx/.xls)", type=["xlsx", "xls"])
+
+        st.header("📝 2. Pengaturan")
+        status_pembayaran = st.radio("Status Dokumen", ["LUNAS", "BELUM LUNAS"], horizontal=True)
+
+        default_club_name = "Nama Club..."
+        if uploaded_file is not None:
+            try:
+                df_raw = pd.read_excel(uploaded_file, header=None)
+                header_row_idx = -1
+                for i in range(min(20, len(df_raw))):
+                    row_str = df_raw.iloc[i].astype(str).str.upper().values
+                    if any("NAMA" in str(val) for val in row_str) and (
+                        any("HARGA" in str(val) for val in row_str)
+                        or any("JUMLAH" in str(val) for val in row_str)
+                    ):
+                        header_row_idx = i
+                        break
+
+                if header_row_idx != -1:
+                    df_raw.columns = df_raw.iloc[header_row_idx]
+                    df = df_raw.iloc[header_row_idx + 1 :].reset_index(drop=True)
+
+                    col_nama = [col for col in df.columns if "NAMA" in str(col).upper()]
+                    col_nominal = [
+                        col
+                        for col in df.columns
+                        if "JUMLAH" in str(col).upper() or "HARGA" in str(col).upper()
+                    ]
+
+                    if col_nama and col_nominal:
+                        valid_rows = df[df[col_nama[0]].notna()].copy()
+                        valid_rows = valid_rows[
+                            ~valid_rows[col_nama[0]]
+                            .astype(str)
+                            .str.contains("JUMLAH|NAMA|TOTAL", case=False, na=False)
+                        ]
+                        jml_peserta = len(valid_rows)
+
+                        cleaned_nominal = (
+                            valid_rows[col_nominal[0]]
+                            .astype(str)
+                            .str.replace(r"[^0-9]", "", regex=True)
+                        )
+                        cleaned_nominal = pd.to_numeric(
+                            cleaned_nominal, errors="coerce"
+                        ).fillna(0)
+                        total_bayar = float(cleaned_nominal.sum())
+                    else:
+                        jml_peserta = max(0, len(df_raw) - 1)
+                        total_bayar = 0.0
+                else:
+                    jml_peserta = max(0, len(df_raw) - 1)
+                    total_bayar = 0.0
+
+                st.success(
+                    f"✅ Data Terbaca! Peserta: **{jml_peserta}** | Total Tagihan: **{format_rupiah(total_bayar)}**"
+                )
+                default_club_name = (
+                    uploaded_file.name.replace(".xlsx", "")
+                    .replace(".xls", "")
+                    .replace("REKAP KEHADIRAN", "")
+                    .replace("LAPORAN KEHADIRAN", "")
+                    .replace("OKTOBER 2026", "")
+                    .strip()
+                    .upper()
+                )
+            except Exception as e:
+                st.error(f"Gagal membaca Excel: {e}")
+
+        no_invoice = st.text_input(
+            "No. Invoice",
+            f"INV-KCW-{datetime.today().year}-{datetime.today().month:02d}-XXX",
+        )
+        tgl_bayar = st.date_input("Tanggal Dokumen", datetime.today())
+        nama_club = st.text_input("Nama Club Renang", default_club_name)
+        nama_pj = st.text_input("Nama Penanggung Jawab", "Bpk/Ibu ...")
+        no_kontak = st.text_input("Nomor Kontak", "-")
+
+        keterangan_tabel = st.text_input(
+            "Keterangan di Tabel", "Pembayaran bulanan club renang"
+        )
+        periode = st.text_input("Periode Latihan", "Oktober 2026")
+        total_bayar = st.number_input("Total Pembayaran Akhir (Rp)", value=float(total_bayar))
+
+        if status_pembayaran == "LUNAS":
+            metode = st.radio(
+                "Metode Pembayaran", ["Tunai", "Transfer", "QRIS"], horizontal=True
+            )
+            referensi = st.text_input("Keterangan / Ref. Pembayaran", "-")
+        else:
+            metode = "Transfer"
+            referensi = "-"
+
+        petugas = st.text_input("Penerima/Petugas", "Admin KCW")
+
+    teks_terbilang = (terbilang(total_bayar) + " Rupiah").strip().title()
+    cb_tunai = "&#9745;" if metode == "Tunai" else "&#9744;"
+    cb_transfer = "&#9745;" if metode == "Transfer" else "&#9744;"
+    cb_qris = "&#9745;" if metode == "QRIS" else "&#9744;"
+
+    safe_filename_inv = f"{clean_filename(nama_club)}_{clean_filename(no_invoice)}.pdf"
+
+    if status_pembayaran == "LUNAS":
+        judul_dokumen = (
+            "BUKTI PEMBAYARAN BULANAN CLUB RENANG <br> INVOICE PEMBAYARAN DITERIMA"
+        )
+        label_status = '<span style="background-color: #28a745 !important; color: white !important; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">LUNAS &check;</span>'
+        label_tanggal = "TANGGAL PEMBAYARAN"
+        label_penerima = "DITERIMA DARI:"
+        teks_penutup = "Terima kasih telah memilih Kaumpandak City Waterpark sebagai tempat latihan club renang Anda."
+        teks_footer = "Dokumen ini merupakan bukti pembayaran yang sah setelah pembayaran diterima oleh pihak pengelola."
+
+        metode_pembayaran_html = f"""<table class="no-border" style="margin-bottom: 8px;"><tr><td width="30%"><strong>METODE PEMBAYARAN</strong></td><td width="5%">:</td><td>{cb_tunai} Tunai &nbsp;&nbsp; {cb_transfer} Transfer &nbsp;&nbsp; {cb_qris} QRIS</td></tr><tr><td>Keterangan / Ref. Pembayaran</td><td>:</td><td>{referensi}</td></tr><tr><td><strong>TOTAL DIBAYAR</strong></td><td>:</td><td><strong style="color: #008CBA !important; font-size: 14.5px;">{format_rupiah(total_bayar)}</strong></td></tr><tr><td><strong>Terbilang</strong></td><td>:</td><td><em>{teks_terbilang}</em></td></tr></table>"""
+        info_pembayaran_html = ""
+        penutup_html = f"""<p style="margin-top:10px; margin-bottom: 10px; font-weight: bold; color: #005f8c !important;">{teks_penutup}</p>"""
+    else:
+        judul_dokumen = (
+            "TAGIHAN PEMBAYARAN BULANAN CLUB RENANG <br> INVOICE MENUNGGU PEMBAYARAN"
+        )
+        label_status = '<span style="background-color: #dc3545 !important; color: white !important; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">BELUM LUNAS &#9203;</span>'
+        label_tanggal = "TANGGAL INVOICE"
+        label_penerima = "DITAGIHKAN KEPADA:"
+        teks_penutup = "Terima kasih atas perhatian dan kerjasamanya."
+        teks_footer = "Dokumen ini merupakan rincian tagihan resmi yang diterbitkan oleh manajemen Kaumpandak City Waterpark."
+
+        metode_pembayaran_html = f"""<table class="no-border" style="margin-bottom: 8px;"><tr><td width="30%"><strong>TOTAL TAGIHAN</strong></td><td width="5%">:</td><td><strong style="color: #dc3545 !important; font-size: 14.5px;">{format_rupiah(total_bayar)}</strong></td></tr><tr><td><strong>Terbilang</strong></td><td>:</td><td><em>{teks_terbilang}</em></td></tr></table>"""
+
+        info_pembayaran_html = f"""
+        <p style="margin-top:6px; margin-bottom: 4px; font-weight: bold;">Mohon segera melakukan pelunasan tagihan melalui informasi pembayaran di bawah ini:</p>
+        <table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-bottom: 10px;">
+            <tr>
+                <td style="width: 55%; padding: 10px 12px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 12px; line-height: 18px;">
+                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128179; TRANSFER BANK:</div>
+                    &bull; Bank BCA<br>
+                    &bull; No. Rek: <b>1234567890</b><br>
+                    &bull; a.n. Kaumpandak City Waterpark
+                </td>
+                <td style="width: 45%; padding: 10px 12px; vertical-align: top; border: none; text-align: center; font-size: 12px;">
+                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128241; PEMBAYARAN QRIS:</div>
+                    <img src="{qris_direct_url}" width="48" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br>
+                    <span style="font-size: 8.5px; color: #666;">Scan untuk Membayar</span>
+                </td>
+            </tr>
+        </table>
+        """
+        penutup_html = f"""<p style="margin-top:8px; margin-bottom: 8px;">{teks_penutup}</p>"""
+
+    isi_invoice = f"""<div class="preview-box"><div class="header-title">KAUMPANDAK CITY WATERPARK</div><div class="sub-title">{judul_dokumen}</div><table class="no-border" style="margin-bottom: 12px;"><tr><td width="30%"><strong>NO. INVOICE</strong></td><td width="5%">:</td><td>{no_invoice}</td></tr><tr><td><strong>STATUS PEMBAYARAN</strong></td><td>:</td><td>{label_status}</td></tr><tr><td><strong>{label_tanggal}</strong></td><td>:</td><td>{tgl_bayar.strftime("%d %b %Y")}</td></tr></table><span class="label-header">{label_penerima}</span><table class="no-border" style="margin-bottom: 12px; border-left: 3px solid #008CBA; background-color: #fcfcfc !important;"><tr><td width="30%">Nama Club Renang</td><td width="5%">:</td><td><strong>{nama_club}</strong></td></tr><tr><td>Nama Penanggung Jawab</td><td>:</td><td>{nama_pj}</td></tr><tr><td>Nomor Kontak</td><td>:</td><td>{no_kontak}</td></tr></table><span class="label-header">RINCIAN PEMBAYARAN:</span><table class="main-table"><tr><th width="8%" style="text-align: center; white-space: nowrap;">NO.</th><th width="37%">KETERANGAN</th><th width="15%" style="text-align: center;">PESERTA</th><th width="15%" style="text-align: center;">PERIODE</th><th width="25%" style="text-align: right; padding-right: 15px;">TOTAL</th></tr><tr><td style="text-align: center;">1</td><td>{keterangan_tabel}</td><td style="text-align: center;">{jml_peserta} orang</td><td style="text-align: center;">{periode}</td><td style="text-align: right; padding-right: 15px;">{format_rupiah(total_bayar)}</td></tr></table>{metode_pembayaran_html}{info_pembayaran_html}{penutup_html}<div class="signature-box"><div><p>PENERIMA / PETUGAS</p><br><br><br><p>( <strong>{petugas}</strong> )</p></div><div><p>PENGELOLA KAUMPANDAK CITY WATERPARK</p><br><br><br><p>( ........................................ )</p></div></div><div class="footer-note">{teks_footer}</div></div>"""
+
+    with col_preview:
+        st.header("📄 3. Preview & Cetak")
+        render_print_button(isi_invoice, safe_filename_inv)
+        st.markdown(isi_invoice, unsafe_allow_html=True)
+
+
+# =====================================================================
+# TAB 2: KWITANSI TRANSAKSI (FORMAT KWITANSI KCW)
+# =====================================================================
+with tab_kwitansi:
+    col_k_input, col_k_preview = st.columns([1, 2])
+
+    with col_k_input:
+        st.header("🧾 1. Input Kwitansi")
+        no_kwitansi = st.text_input("No. Kwitansi", "")
+        telah_terima_dari = st.text_input("Telah terima dari", "TK Puspa Sari")[cite: 7]
+
+        mode_hitung_kw = st.radio(
+            "Perhitungan Jumlah Rp",
+            ["Hitung Otomatis (Orang x Harga)", "Input Nominal Langsung"],
+            horizontal=True,
+        )
+
+        uraian_kegiatan = st.text_input(
+            "Uraian Pembayaran",
+            f"Kegiatan Renang Tgl {datetime.today().strftime('%d %B %Y')}",
+        )[cite: 7]
+
+        if mode_hitung_kw == "Hitung Otomatis (Orang x Harga)":
+            c_org, c_hrg = st.columns(2)
+            with c_org:
+                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=37, step=1)[cite: 7]
+            with c_hrg:
+                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=15000, step=1000)[cite: 7]
+            nominal_kwitansi = float(jml_orang_kw * harga_orang_kw)
+            st.info(f"Rincian: **{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}** = **{format_rupiah(nominal_kwitansi)}**")[cite: 7]
+            rincian_pembayaran_teks = f"{uraian_kegiatan} — {jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"[cite: 7]
+        else:
+            jml_orang_kw = 0
+            nominal_kwitansi = float(
+                st.number_input("Jumlah Rp", min_value=0.0, value=555000.0, step=5000.0)
+            )[cite: 7]
+            rincian_pembayaran_teks = uraian_kegiatan
+
+        terbilang_otomatis = (terbilang(nominal_kwitansi) + " Rupiah").strip()
+        banyaknya_uang = st.text_input("Banyaknya Uang", value=terbilang_otomatis)[cite: 7]
+
+        metode_kw = st.radio("Metode Bayar", ["Transfer", "Tunai"], index=1, horizontal=True)[cite: 7]
+        kota_kw = st.text_input("Kota", "Bogor")[cite: 7]
+        tgl_kw = st.date_input("Tanggal Kwitansi", datetime.today())[cite: 7]
+        nama_konsumen = st.text_input("Nama Konsumen / Customer", "")[cite: 7]
+        nama_penerima_kw = st.text_input("Hormat Kami / Penerima", "Admin KCW")[cite: 7]
+        tampilkan_stempel_lunas = st.checkbox("Tampilkan Stempel LUNAS", value=True)[cite: 7]
+        tampilkan_info_rekening_kw = st.checkbox("Sertakan Info Transfer Bank & QRIS", value=False)
+
+    cb_kw_transfer = "&#9745;" if metode_kw == "Transfer" else "&#9744;"[cite: 7]
+    cb_kw_tunai = "&#9745;" if metode_kw == "Tunai" else "&#9744;"[cite: 7]
+
+    stempel_html = (
+        '<div class="stempel-lunas">LUNAS</div>' if tampilkan_stempel_lunas else ""
+    )[cite: 7]
+
+    info_rek_kw_html = ""
+    if tampilkan_info_rekening_kw:
+        info_rek_kw_html = f"""
+        <table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-top: 12px;">
+            <tr>
+                <td style="width: 55%; padding: 8px 10px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 11px; line-height: 16px;">
+                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128179; TRANSFER BANK:</div>
+                    &bull; Bank BCA<br>
+                    &bull; No. Rek: <b>1234567890</b><br>
+                    &bull; a.n. Kaumpandak City Waterpark
+                </td>
+                <td style="width: 45%; padding: 8px 10px; vertical-align: top; border: none; text-align: center; font-size: 11px;">
+                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128241; PEMBAYARAN QRIS:</div>
+                    <img src="{qris_direct_url}" width="42" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br>
+                    <span style="font-size: 8px; color: #666;">Scan untuk Membayar</span>
+                </td>
+            </tr>
+        </table>
+        """
+
+    isi_kwitansi = f"""
+    <div class="kwitansi-box">
+        <div class="kwitansi-kop">
+            <div class="kwitansi-kop-nama">KAUMPANDAK CITY WATERPARK</div>
+            <div class="kwitansi-kop-alamat">Jl. Setu Sela Rw. 01 Rt. 06 Rt. 03 Karadenan, Cibinong - Bogor.</div>
+        </div>
+        <div class="kwitansi-body-wrap">
+            <div class="kwitansi-left">
+                <div>
+                    <div class="kwitansi-title-vert">KWITANSI</div>
+                    <div style="font-size: 12.5px; margin-bottom: 8px;">
+                        <div>{cb_kw_transfer} <strong>Transfer</strong></div>
+                        <div>{cb_kw_tunai} <strong>Tunai</strong></div>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>
+                    <div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>
+                </div>
+            </div>
+            <div class="kwitansi-right">
+                <div class="kwitansi-row">
+                    <div class="kwitansi-label">No.</div>
+                    <div class="kwitansi-colon">:</div>
+                    <div class="kwitansi-val">{no_kwitansi if no_kwitansi else "&nbsp;"}</div>
+                </div>
+                <div class="kwitansi-row">
+                    <div class="kwitansi-label">Telah terima dari</div>
+                    <div class="kwitansi-colon">:</div>
+                    <div class="kwitansi-val">{telah_terima_dari if telah_terima_dari else "&nbsp;"}</div>
+                </div>
+                <div class="kwitansi-row">
+                    <div class="kwitansi-label">Banyaknya Uang</div>
+                    <div class="kwitansi-colon">:</div>
+                    <div class="kwitansi-val kwitansi-terbilang-box">{banyaknya_uang}</div>
+                </div>
+                <div class="kwitansi-row">
+                    <div class="kwitansi-label">Untuk Pembayaran</div>
+                    <div class="kwitansi-colon">:</div>
+                    <div class="kwitansi-val">{rincian_pembayaran_teks if rincian_pembayaran_teks else "&nbsp;"}</div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; font-size: 12.5px; text-align: center;">
+                    <div style="width: 45%;">
+                        <div style="margin-bottom: 42px;">Tanda terima,<br>Konsumen / Customer</div>
+                        <div>( <strong>{nama_konsumen if nama_konsumen else "............................"}</strong> )</div>
+                    </div>
+                    <div style="width: 50%;">
+                        <div style="margin-bottom: 4px;">{kota_kw}, {tgl_kw.strftime("%d %B %Y")}</div>
+                        {stempel_html}
+                        <div style="margin-top: 8px; margin-bottom: 36px;">Hormat Kami,</div>
+                        <div>( <strong>{nama_penerima_kw if nama_penerima_kw else "............................"}</strong> )</div>
+                    </div>
+                </div>
+                {info_rek_kw_html}
+            </div>
+        </div>
+    </div>
+    """
+
+    kwitansi_print_css = """
+    .kwitansi-box { width: 100% !important; max-width: 100% !important; padding: 16px 20px; background: #eef6fc !important; border: 2px solid #2b6cb0 !important; border-radius: 6px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; }
+    .kwitansi-kop { text-align: center; border-bottom: 2px double #2b6cb0 !important; padding-bottom: 8px; margin-bottom: 14px; }
+    .kwitansi-kop-nama { font-size: 20px; font-weight: 900; color: #1e4e8c !important; letter-spacing: 0.6px; }
+    .kwitansi-kop-alamat { font-size: 11px; color: #2c5282 !important; }
+    .kwitansi-body-wrap { display: flex; gap: 16px; align-items: stretch; }
+    .kwitansi-left { width: 160px; flex-shrink: 0; border-right: 1.5px dashed #6390c4 !important; padding-right: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kwitansi-right { flex: 1; }
+    .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 17px; letter-spacing: 3px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 5px 4px; border-radius: 4px; margin-bottom: 10px; }
+    .kwitansi-row { display: flex; align-items: baseline; margin-bottom: 9px; font-size: 13px; line-height: 1.4; }
+    .kwitansi-label { width: 132px; flex-shrink: 0; font-weight: 600; }
+    .kwitansi-colon { width: 12px; flex-shrink: 0; font-weight: bold; }
+    .kwitansi-val { flex: 1; border-bottom: 1.5px solid #2b6cb0 !important; padding: 1px 6px 2px 6px; min-height: 22px; font-weight: 600; }
+    .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 4px solid #1e4e8c !important; padding: 5px 8px; font-style: italic; font-weight: 600; border-radius: 3px; }
+    .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 7px 8px; font-size: 15px; font-weight: 900; color: #102a43 !important; margin-top: 6px; }
+    .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2.5px solid #1d4ed8 !important; border-radius: 6px; padding: 2px 10px; font-weight: 900; font-size: 13px; letter-spacing: 2px; transform: rotate(-10deg); background-color: #dbeafe !important; margin-top: 6px; }
+    """
+
+    safe_filename_kw = f"Kwitansi_{clean_filename(telah_terima_dari)}_{clean_filename(no_kwitansi or tgl_kw.strftime('%Y%m%d'))}.pdf"[cite: 7]
+
+    with col_k_preview:
+        st.header("🧾 2. Preview & Cetak Kwitansi")
+        render_print_button(isi_kwitansi, safe_filename_kw, kwitansi_print_css)
+        st.markdown(isi_kwitansi, unsafe_allow_html=True)
