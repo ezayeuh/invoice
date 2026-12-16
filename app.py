@@ -100,52 +100,57 @@ st.markdown(
     .footer-note { margin-top: 15px; font-size: 10px; text-align: center; font-style: italic; color: #666; border-top: 1px dashed #ccc; padding-top: 8px; }
     .label-header { color: #005f8c; font-weight: bold; font-size: 14px; text-transform: uppercase; margin-bottom: 4px; display: inline-block;}
 
-    /* --- STYLE BUKTI TRANSAKSI (RINGKAS & PAS ISI) --- */
+    /* --- STYLE BUKTI TRANSAKSI (21cm x 8cm) --- */
     .kwitansi-box * { box-sizing: border-box; }
     .kwitansi-box {
-        width: 100%;
-        max-width: 720px;
+        width: 21cm;
+        max-width: 100%;
+        height: 8cm;
         margin: auto;
-        padding: 10px 16px;
+        padding: 7px 12px;
         background: linear-gradient(180deg, #eef6fc 0%, #f7fbff 100%);
         border: 1.5px solid #2b6cb0;
-        border-radius: 6px;
+        border-radius: 5px;
         box-shadow: 0 3px 10px rgba(0, 50, 100, 0.1);
         font-family: 'Segoe UI', Arial, sans-serif;
         color: #1a365d;
         position: relative;
         display: flex;
         flex-direction: column;
+        overflow: hidden;
     }
     .kwitansi-kop {
         text-align: center;
         border-bottom: 1.5px double #2b6cb0;
-        padding-bottom: 4px;
-        margin-bottom: 8px;
+        padding-bottom: 3px;
+        margin-bottom: 5px;
+        flex-shrink: 0;
     }
     .kwitansi-kop-nama {
-        font-size: 14.5px;
+        font-size: 13.5px;
         font-weight: 900;
         color: #1e4e8c;
         letter-spacing: 0.5px;
-        line-height: 1.15;
+        line-height: 1.1;
     }
     .kwitansi-kop-alamat {
-        font-size: 9px;
+        font-size: 8.5px;
         color: #2c5282;
         margin-top: 1px;
-        line-height: 1.2;
+        line-height: 1.15;
     }
     .kwitansi-body-wrap {
         display: flex;
-        gap: 12px;
+        gap: 10px;
         align-items: stretch;
+        flex: 1;
+        min-height: 0;
     }
     .kwitansi-left {
-        width: 134px;
+        width: 124px;
         flex-shrink: 0;
         border-right: 1.5px dashed #6390c4;
-        padding-right: 10px;
+        padding-right: 9px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -160,25 +165,25 @@ st.markdown(
     .kwitansi-title-vert {
         text-align: center;
         font-weight: 900;
-        font-size: 11px;
-        letter-spacing: 1px;
+        font-size: 10px;
+        letter-spacing: 0.8px;
         color: #1e4e8c;
         border: 1.5px solid #2b6cb0;
         background-color: #dcebfa;
-        padding: 3px 4px;
-        border-radius: 4px;
-        margin-bottom: 6px;
+        padding: 2px 4px;
+        border-radius: 3px;
+        margin-bottom: 4px;
         line-height: 1.15;
     }
     .kwitansi-row {
         display: flex;
         align-items: baseline;
-        margin-bottom: 5px;
-        font-size: 10.5px;
-        line-height: 1.25;
+        margin-bottom: 3px;
+        font-size: 10px;
+        line-height: 1.2;
     }
     .kwitansi-label {
-        width: 105px;
+        width: 98px;
         flex-shrink: 0;
         font-weight: 600;
         color: #1a365d;
@@ -192,26 +197,29 @@ st.markdown(
         flex: 1;
         border-bottom: 1px solid #2b6cb0;
         padding: 0px 4px 1px 4px;
-        min-height: 15px;
+        min-height: 14px;
         font-weight: 600;
         color: #0f294a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .kwitansi-terbilang-box {
         background-color: #e3f0fc;
         border: 1px solid #90cdf4;
         border-left: 3px solid #1e4e8c;
-        padding: 2px 6px;
+        padding: 1px 6px;
         font-style: italic;
         font-weight: 600;
         border-radius: 3px;
-        font-size: 10px;
+        font-size: 9.5px;
     }
     .kwitansi-nominal-box {
         background-color: #dcebfa;
         border: 1.5px solid #2b6cb0;
-        border-radius: 4px;
-        padding: 4px 6px;
-        font-size: 12px;
+        border-radius: 3px;
+        padding: 3px 6px;
+        font-size: 11px;
         font-weight: 900;
         color: #102a43;
         text-align: left;
@@ -221,9 +229,9 @@ st.markdown(
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        margin-top: 8px;
-        font-size: 10px;
-        line-height: 1.2;
+        margin-top: 4px;
+        font-size: 9.5px;
+        line-height: 1.15;
         text-align: center;
     }
     .kwitansi-ttd-col-kiri {
@@ -233,7 +241,7 @@ st.markdown(
         width: 50%;
     }
     .kwitansi-ttd-space {
-        height: 30px;
+        height: 22px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -242,14 +250,14 @@ st.markdown(
     .stempel-lunas {
         display: inline-block;
         color: #1d4ed8;
-        border: 2px solid #1d4ed8;
-        border-radius: 4px;
-        padding: 1px 8px;
+        border: 1.5px solid #1d4ed8;
+        border-radius: 3px;
+        padding: 1px 6px;
         font-weight: 900;
-        font-size: 10.5px;
-        letter-spacing: 1.5px;
+        font-size: 9.5px;
+        letter-spacing: 1.2px;
         transform: rotate(-10deg);
-        background-color: rgba(219, 234, 254, 0.82);
+        background-color: rgba(219, 234, 254, 0.85);
     }
 
     @media print {
@@ -478,7 +486,7 @@ with tab_invoice:
 
 
 # =====================================================================
-# TAB 2: BUKTI TRANSAKSI (RINGKAS & PAS ISI)
+# TAB 2: BUKTI TRANSAKSI (21cm x 8cm)
 # =====================================================================
 with tab_bukti:
     col_k_input, col_k_preview = st.columns([1, 2])
@@ -538,7 +546,7 @@ with tab_bukti:
 
     info_rek_kw_html = ""
     if tampilkan_info_rekening_kw:
-        info_rek_kw_html = f"""<table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 3px solid #008CBA !important; margin-top: 6px;"><tr><td style="width: 58%; padding: 3px 6px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 8.5px; line-height: 1.25;"><div style="font-weight: bold; color: #005f8c !important;">&#128179; TRANSFER BANK:</div>BCA <b>1234567890</b> a.n. Kaumpandak City Waterpark</td><td style="width: 42%; padding: 3px 6px; vertical-align: middle; border: none; text-align: center; font-size: 8.5px; line-height: 1.2;"><img src="{qris_direct_url}" width="24" style="border: 1px solid #ccc; padding: 1px; background: #fff; border-radius: 2px; vertical-align: middle;"> <b>QRIS</b></td></tr></table>"""
+        info_rek_kw_html = f"""<div style="font-size: 8px; line-height: 1.15; color: #1e4e8c; background-color: #e3f0fc; border-radius: 3px; padding: 2px 6px; margin-top: 2px;"><b>Rek BCA:</b> 1234567890 a.n. Kaumpandak City Waterpark &nbsp;|&nbsp; <a href="{qris_direct_url}" target="_blank" style="color: #1e4e8c; text-decoration: underline;">QRIS</a></div>"""
 
     no_kw_display = no_bukti if no_bukti else "&nbsp;"
     penerima_kw_display = telah_terima_dari if telah_terima_dari else "&nbsp;"
@@ -557,14 +565,14 @@ with tab_bukti:
         f'<div class="kwitansi-left">'
         f'<div>'
         f'<div class="kwitansi-title-vert">BUKTI<br>TRANSAKSI</div>'
-        f'<div style="font-size: 10.5px; line-height: 1.45; margin-bottom: 4px;">'
+        f'<div style="font-size: 9.5px; line-height: 1.35;">'
         f'<div>{cb_kw_transfer} <strong>Transfer</strong></div>'
         f'<div>{cb_kw_qris} <strong>QRIS</strong></div>'
         f'<div>{cb_kw_tunai} <strong>Tunai</strong></div>'
         f'</div>'
         f'</div>'
-        f'<div style="margin-top: 8px;">'
-        f'<div style="font-size: 9.5px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>'
+        f'<div>'
+        f'<div style="font-size: 9px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>'
         f'<div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>'
         f'</div>'
         f'</div>'
@@ -582,38 +590,38 @@ with tab_bukti:
         f'<div>( <strong>{konsumen_kw_display}</strong> )</div>'
         f'</div>'
         f'<div class="kwitansi-ttd-col-kanan">'
-        f'<div style="margin-bottom: 2px;">{kota_kw}, {tgl_kw_str}</div>'
+        f'<div style="margin-bottom: 1px;">{kota_kw}, {tgl_kw_str}</div>'
         f'<div>Hormat Kami,</div>'
         f'<div class="kwitansi-ttd-space">{stempel_html}</div>'
         f'<div>( <strong>{petugas_kw_display}</strong> )</div>'
         f'</div>'
         f'</div>'
-        f'</div>'
-        f'</div>'
         f'{info_rek_kw_html}'
+        f'</div>'
+        f'</div>'
         f'</div>'
     )
 
     kwitansi_print_css = """
-    .kwitansi-box { width: 100% !important; max-width: 100% !important; padding: 8px 14px; background: #eef6fc !important; border: 1.5px solid #2b6cb0 !important; border-radius: 5px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; display: flex; flex-direction: column; }
-    .kwitansi-kop { text-align: center; border-bottom: 1.5px double #2b6cb0 !important; padding-bottom: 3px; margin-bottom: 6px; }
-    .kwitansi-kop-nama { font-size: 14px; font-weight: 900; color: #1e4e8c !important; letter-spacing: 0.5px; line-height: 1.15; }
-    .kwitansi-kop-alamat { font-size: 8.5px; color: #2c5282 !important; line-height: 1.2; }
-    .kwitansi-body-wrap { display: flex; gap: 12px; align-items: stretch; }
-    .kwitansi-left { width: 132px; flex-shrink: 0; border-right: 1.5px dashed #6390c4 !important; padding-right: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kwitansi-box { width: 21cm !important; max-width: 21cm !important; height: 8cm !important; min-height: 8cm !important; padding: 7px 12px; background: #eef6fc !important; border: 1.5px solid #2b6cb0 !important; border-radius: 5px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; display: flex; flex-direction: column; overflow: hidden; }
+    .kwitansi-kop { text-align: center; border-bottom: 1.5px double #2b6cb0 !important; padding-bottom: 3px; margin-bottom: 5px; flex-shrink: 0; }
+    .kwitansi-kop-nama { font-size: 13.5px; font-weight: 900; color: #1e4e8c !important; letter-spacing: 0.5px; line-height: 1.1; }
+    .kwitansi-kop-alamat { font-size: 8.5px; color: #2c5282 !important; line-height: 1.15; }
+    .kwitansi-body-wrap { display: flex; gap: 10px; align-items: stretch; flex: 1; min-height: 0; }
+    .kwitansi-left { width: 124px; flex-shrink: 0; border-right: 1.5px dashed #6390c4 !important; padding-right: 9px; display: flex; flex-direction: column; justify-content: space-between; }
     .kwitansi-right { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 11px; letter-spacing: 1px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 3px 4px; border-radius: 4px; margin-bottom: 5px; line-height: 1.15; }
-    .kwitansi-row { display: flex; align-items: baseline; margin-bottom: 4px; font-size: 10.5px; line-height: 1.25; }
-    .kwitansi-label { width: 105px; flex-shrink: 0; font-weight: 600; }
+    .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 10px; letter-spacing: 0.8px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 2px 4px; border-radius: 3px; margin-bottom: 4px; line-height: 1.15; }
+    .kwitansi-row { display: flex; align-items: baseline; margin-bottom: 3px; font-size: 10px; line-height: 1.2; }
+    .kwitansi-label { width: 98px; flex-shrink: 0; font-weight: 600; }
     .kwitansi-colon { width: 8px; flex-shrink: 0; font-weight: bold; }
-    .kwitansi-val { flex: 1; border-bottom: 1px solid #2b6cb0 !important; padding: 0px 4px 1px 4px; min-height: 15px; font-weight: 600; }
-    .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 3px solid #1e4e8c !important; padding: 2px 6px; font-style: italic; font-weight: 600; border-radius: 3px; font-size: 10px; }
-    .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 4px 6px; font-size: 12px; font-weight: 900; color: #102a43 !important; margin-top: 2px; }
-    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; font-size: 10px; line-height: 1.2; text-align: center; }
+    .kwitansi-val { flex: 1; border-bottom: 1px solid #2b6cb0 !important; padding: 0px 4px 1px 4px; min-height: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 3px solid #1e4e8c !important; padding: 1px 6px; font-style: italic; font-weight: 600; border-radius: 3px; font-size: 9.5px; }
+    .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 3px; padding: 3px 6px; font-size: 11px; font-weight: 900; color: #102a43 !important; margin-top: 2px; }
+    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4px; font-size: 9.5px; line-height: 1.15; text-align: center; }
     .kwitansi-ttd-col-kiri { width: 45%; }
     .kwitansi-ttd-col-kanan { width: 50%; }
-    .kwitansi-ttd-space { height: 28px; display: flex; align-items: center; justify-content: center; position: relative; }
-    .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2px solid #1d4ed8 !important; border-radius: 4px; padding: 1px 8px; font-weight: 900; font-size: 10.5px; letter-spacing: 1.5px; transform: rotate(-10deg); background-color: #dbeafe !important; }
+    .kwitansi-ttd-space { height: 22px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 1.5px solid #1d4ed8 !important; border-radius: 3px; padding: 1px 6px; font-weight: 900; font-size: 9.5px; letter-spacing: 1.2px; transform: rotate(-10deg); background-color: #dbeafe !important; }
     """
 
     safe_filename_kw = f"Bukti_Transaksi_{clean_filename(telah_terima_dari)}_{clean_filename(no_bukti or tgl_kw.strftime('%Y%m%d'))}.pdf"
@@ -621,6 +629,6 @@ with tab_bukti:
     with col_k_preview:
         st.header("🧾 2. Preview & Cetak Bukti Transaksi")
         render_print_button(
-            isi_kwitansi, safe_filename_kw, kwitansi_print_css, page_padding="4mm 6mm"
+            isi_kwitansi, safe_filename_kw, kwitansi_print_css, page_padding="3mm 5mm"
         )
         st.markdown(isi_kwitansi, unsafe_allow_html=True)
