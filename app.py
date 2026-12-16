@@ -25,25 +25,35 @@ def terbilang(n):
     if n < 0:
         return "Minus " + terbilang(-n)
     if n == 0:
-        return "Nol"
+        return ""
     if n < 12:
         return angka[n]
     elif n < 20:
         return terbilang(n - 10) + " Belas"
     elif n < 100:
-        return terbilang(n // 10) + (
-            " Puluh " + terbilang(n % 10) if n % 10 != 0 else " Puluh"
-        )
+        sisa = terbilang(n % 10)
+        return f"{angka[n // 10]} Puluh {sisa}".strip()
     elif n < 200:
-        return "Seratus " + terbilang(n - 100)
+        sisa = terbilang(n - 100)
+        return f"Seratus {sisa}".strip()
     elif n < 1000:
-        return terbilang(n // 100) + " Ratus " + terbilang(n % 100)
+        sisa = terbilang(n % 100)
+        return f"{angka[n // 100]} Ratus {sisa}".strip()
     elif n < 2000:
-        return "Seribu " + terbilang(n - 1000)
+        sisa = terbilang(n - 1000)
+        return f"Seribu {sisa}".strip()
     elif n < 1000000:
-        return terbilang(n // 1000) + " Ribu " + terbilang(n % 1000)
+        ribuan = terbilang(n // 1000)
+        sisa = terbilang(n % 1000)
+        return f"{ribuan} Ribu {sisa}".strip()
     elif n < 1000000000:
-        return terbilang(n // 1000000) + " Juta " + terbilang(n % 1000000)
+        jutaan = terbilang(n // 1000000)
+        sisa = terbilang(n % 1000000)
+        return f"{jutaan} Juta {sisa}".strip()
+    elif n < 1000000000000:
+        milyaran = terbilang(n // 1000000000)
+        sisa = terbilang(n % 1000000000)
+        return f"{milyaran} Milyar {sisa}".strip()
     else:
         return str(n)
 
@@ -199,6 +209,27 @@ st.markdown(
         text-align: left;
         margin-top: 6px;
     }
+    .kwitansi-ttd-grid {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 18px;
+        font-size: 12.5px;
+        text-align: center;
+    }
+    .kwitansi-ttd-col-kiri {
+        width: 45%;
+    }
+    .kwitansi-ttd-col-kanan {
+        width: 50%;
+    }
+    .kwitansi-ttd-space {
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
     .stempel-lunas {
         display: inline-block;
         color: #1d4ed8;
@@ -209,8 +240,7 @@ st.markdown(
         font-size: 14px;
         letter-spacing: 2px;
         transform: rotate(-10deg);
-        background-color: rgba(219, 234, 254, 0.75);
-        margin: 6px 0 8px 0;
+        background-color: rgba(219, 234, 254, 0.78);
     }
 
     @media print {
@@ -391,7 +421,7 @@ with tab_invoice:
 
         petugas = st.text_input("Penerima/Petugas", "Admin KCW")
 
-    teks_terbilang = (terbilang(total_bayar) + " Rupiah").strip().title()
+    teks_terbilang = ((terbilang(total_bayar) or "Nol") + " Rupiah").strip().title()
     cb_tunai = "&#9745;" if metode == "Tunai" else "&#9744;"
     cb_transfer = "&#9745;" if metode == "Transfer" else "&#9744;"
     cb_qris = "&#9745;" if metode == "QRIS" else "&#9744;"
@@ -472,7 +502,7 @@ with tab_kwitansi:
             )
             rincian_pembayaran_teks = uraian_kegiatan
 
-        terbilang_otomatis = (terbilang(nominal_kwitansi) + " Rupiah").strip()
+        terbilang_otomatis = ((terbilang(nominal_kwitansi) or "Nol") + " Rupiah").strip()
         banyaknya_uang = st.text_input("Banyaknya Uang", value=terbilang_otomatis)
 
         metode_kw = st.radio("Metode Bayar", ["Transfer", "Tunai"], index=1, horizontal=True)
@@ -526,9 +556,18 @@ with tab_kwitansi:
         f'<div class="kwitansi-row"><div class="kwitansi-label">Telah terima dari</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{penerima_kw_display}</div></div>'
         f'<div class="kwitansi-row"><div class="kwitansi-label">Banyaknya Uang</div><div class="kwitansi-colon">:</div><div class="kwitansi-val kwitansi-terbilang-box">{banyaknya_uang}</div></div>'
         f'<div class="kwitansi-row"><div class="kwitansi-label">Untuk Pembayaran</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{rincian_kw_display}</div></div>'
-        f'<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; font-size: 12.5px; text-align: center;">'
-        f'<div style="width: 45%;"><div style="margin-bottom: 42px;">Tanda terima,<br>Konsumen / Customer</div><div>( <strong>{konsumen_kw_display}</strong> )</div></div>'
-        f'<div style="width: 50%;"><div style="margin-bottom: 6px;">{kota_kw}, {tgl_kw_str}</div><div style="margin-bottom: 6px;">Hormat Kami,</div>{stempel_html}<div>( <strong>{petugas_kw_display}</strong> )</div></div>'
+        f'<div class="kwitansi-ttd-grid">'
+        f'<div class="kwitansi-ttd-col-kiri">'
+        f'<div>Tanda terima,<br>Konsumen / Customer</div>'
+        f'<div class="kwitansi-ttd-space">&nbsp;</div>'
+        f'<div>( <strong>{konsumen_kw_display}</strong> )</div>'
+        f'</div>'
+        f'<div class="kwitansi-ttd-col-kanan">'
+        f'<div style="margin-bottom: 4px;">{kota_kw}, {tgl_kw_str}</div>'
+        f'<div>Hormat Kami,</div>'
+        f'<div class="kwitansi-ttd-space">{stempel_html}</div>'
+        f'<div>( <strong>{petugas_kw_display}</strong> )</div>'
+        f'</div>'
         f'</div>'
         f'{info_rek_kw_html}'
         f'</div>'
@@ -551,7 +590,11 @@ with tab_kwitansi:
     .kwitansi-val { flex: 1; border-bottom: 1.5px solid #2b6cb0 !important; padding: 1px 6px 2px 6px; min-height: 22px; font-weight: 600; }
     .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 4px solid #1e4e8c !important; padding: 5px 8px; font-style: italic; font-weight: 600; border-radius: 3px; }
     .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 7px 8px; font-size: 15px; font-weight: 900; color: #102a43 !important; margin-top: 6px; }
-    .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2.5px solid #1d4ed8 !important; border-radius: 6px; padding: 2px 12px; font-weight: 900; font-size: 14px; letter-spacing: 2px; transform: rotate(-10deg); background-color: #dbeafe !important; margin: 6px 0 8px 0; }
+    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; font-size: 12.5px; text-align: center; }
+    .kwitansi-ttd-col-kiri { width: 45%; }
+    .kwitansi-ttd-col-kanan { width: 50%; }
+    .kwitansi-ttd-space { height: 68px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2.5px solid #1d4ed8 !important; border-radius: 6px; padding: 2px 12px; font-weight: 900; font-size: 14px; letter-spacing: 2px; transform: rotate(-10deg); background-color: #dbeafe !important; }
     """
 
     safe_filename_kw = f"Kwitansi_{clean_filename(telah_terima_dari)}_{clean_filename(no_kwitansi or tgl_kw.strftime('%Y%m%d'))}.pdf"
