@@ -423,24 +423,7 @@ with tab_invoice:
 
         metode_pembayaran_html = f"""<table class="no-border" style="margin-bottom: 8px;"><tr><td width="30%"><strong>TOTAL TAGIHAN</strong></td><td width="5%">:</td><td><strong style="color: #dc3545 !important; font-size: 14.5px;">{format_rupiah(total_bayar)}</strong></td></tr><tr><td><strong>Terbilang</strong></td><td>:</td><td><em>{teks_terbilang}</em></td></tr></table>"""
 
-        info_pembayaran_html = f"""
-        <p style="margin-top:6px; margin-bottom: 4px; font-weight: bold;">Mohon segera melakukan pelunasan tagihan melalui informasi pembayaran di bawah ini:</p>
-        <table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-bottom: 10px;">
-            <tr>
-                <td style="width: 55%; padding: 10px 12px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 12px; line-height: 18px;">
-                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128179; TRANSFER BANK:</div>
-                    &bull; Bank BCA<br>
-                    &bull; No. Rek: <b>1234567890</b><br>
-                    &bull; a.n. Kaumpandak City Waterpark
-                </td>
-                <td style="width: 45%; padding: 10px 12px; vertical-align: top; border: none; text-align: center; font-size: 12px;">
-                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128241; PEMBAYARAN QRIS:</div>
-                    <img src="{qris_direct_url}" width="48" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br>
-                    <span style="font-size: 8.5px; color: #666;">Scan untuk Membayar</span>
-                </td>
-            </tr>
-        </table>
-        """
+        info_pembayaran_html = f"""<p style="margin-top:6px; margin-bottom: 4px; font-weight: bold;">Mohon segera melakukan pelunasan tagihan melalui informasi pembayaran di bawah ini:</p><table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-bottom: 10px;"><tr><td style="width: 55%; padding: 10px 12px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 12px; line-height: 18px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128179; TRANSFER BANK:</div>&bull; Bank BCA<br>&bull; No. Rek: <b>1234567890</b><br>&bull; a.n. Kaumpandak City Waterpark</td><td style="width: 45%; padding: 10px 12px; vertical-align: top; border: none; text-align: center; font-size: 12px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128241; PEMBAYARAN QRIS:</div><img src="{qris_direct_url}" width="48" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br><span style="font-size: 8.5px; color: #666;">Scan untuk Membayar</span></td></tr></table>"""
         penutup_html = f"""<p style="margin-top:8px; margin-bottom: 8px;">{teks_penutup}</p>"""
 
     isi_invoice = f"""<div class="preview-box"><div class="header-title">KAUMPANDAK CITY WATERPARK</div><div class="sub-title">{judul_dokumen}</div><table class="no-border" style="margin-bottom: 12px;"><tr><td width="30%"><strong>NO. INVOICE</strong></td><td width="5%">:</td><td>{no_invoice}</td></tr><tr><td><strong>STATUS PEMBAYARAN</strong></td><td>:</td><td>{label_status}</td></tr><tr><td><strong>{label_tanggal}</strong></td><td>:</td><td>{tgl_bayar.strftime("%d %b %Y")}</td></tr></table><span class="label-header">{label_penerima}</span><table class="no-border" style="margin-bottom: 12px; border-left: 3px solid #008CBA; background-color: #fcfcfc !important;"><tr><td width="30%">Nama Club Renang</td><td width="5%">:</td><td><strong>{nama_club}</strong></td></tr><tr><td>Nama Penanggung Jawab</td><td>:</td><td>{nama_pj}</td></tr><tr><td>Nomor Kontak</td><td>:</td><td>{no_kontak}</td></tr></table><span class="label-header">RINCIAN PEMBAYARAN:</span><table class="main-table"><tr><th width="8%" style="text-align: center; white-space: nowrap;">NO.</th><th width="37%">KETERANGAN</th><th width="15%" style="text-align: center;">PESERTA</th><th width="15%" style="text-align: center;">PERIODE</th><th width="25%" style="text-align: right; padding-right: 15px;">TOTAL</th></tr><tr><td style="text-align: center;">1</td><td>{keterangan_tabel}</td><td style="text-align: center;">{jml_peserta} orang</td><td style="text-align: center;">{periode}</td><td style="text-align: right; padding-right: 15px;">{format_rupiah(total_bayar)}</td></tr></table>{metode_pembayaran_html}{info_pembayaran_html}{penutup_html}<div class="signature-box"><div><p>PENERIMA / PETUGAS</p><br><br><br><p>( <strong>{petugas}</strong> )</p></div><div><p>PENGELOLA KAUMPANDAK CITY WATERPARK</p><br><br><br><p>( ........................................ )</p></div></div><div class="footer-note">{teks_footer}</div></div>"""
@@ -509,83 +492,49 @@ with tab_kwitansi:
 
     info_rek_kw_html = ""
     if tampilkan_info_rekening_kw:
-        info_rek_kw_html = f"""
-        <table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-top: 12px;">
-            <tr>
-                <td style="width: 55%; padding: 8px 10px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 11px; line-height: 16px;">
-                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128179; TRANSFER BANK:</div>
-                    &bull; Bank BCA<br>
-                    &bull; No. Rek: <b>1234567890</b><br>
-                    &bull; a.n. Kaumpandak City Waterpark
-                </td>
-                <td style="width: 45%; padding: 8px 10px; vertical-align: top; border: none; text-align: center; font-size: 11px;">
-                    <div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128241; PEMBAYARAN QRIS:</div>
-                    <img src="{qris_direct_url}" width="42" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br>
-                    <span style="font-size: 8px; color: #666;">Scan untuk Membayar</span>
-                </td>
-            </tr>
-        </table>
-        """
+        info_rek_kw_html = f"""<table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-top: 12px;"><tr><td style="width: 55%; padding: 8px 10px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 11px; line-height: 16px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128179; TRANSFER BANK:</div>&bull; Bank BCA<br>&bull; No. Rek: <b>1234567890</b><br>&bull; a.n. Kaumpandak City Waterpark</td><td style="width: 45%; padding: 8px 10px; vertical-align: top; border: none; text-align: center; font-size: 11px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128241; PEMBAYARAN QRIS:</div><img src="{qris_direct_url}" width="42" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br><span style="font-size: 8px; color: #666;">Scan untuk Membayar</span></td></tr></table>"""
 
-    isi_kwitansi = f"""
-    <div class="kwitansi-box">
-        <div class="kwitansi-kop">
-            <div class="kwitansi-kop-nama">KAUMPANDAK CITY WATERPARK</div>
-            <div class="kwitansi-kop-alamat">Jl. Setu Sela Rw. 01 Rt. 06 Rt. 03 Karadenan, Cibinong - Bogor.</div>
-        </div>
-        <div class="kwitansi-body-wrap">
-            <div class="kwitansi-left">
-                <div>
-                    <div class="kwitansi-title-vert">KWITANSI</div>
-                    <div style="font-size: 12.5px; margin-bottom: 8px;">
-                        <div>{cb_kw_transfer} <strong>Transfer</strong></div>
-                        <div>{cb_kw_tunai} <strong>Tunai</strong></div>
-                    </div>
-                </div>
-                <div>
-                    <div style="font-size: 12px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>
-                    <div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>
-                </div>
-            </div>
-            <div class="kwitansi-right">
-                <div class="kwitansi-row">
-                    <div class="kwitansi-label">No.</div>
-                    <div class="kwitansi-colon">:</div>
-                    <div class="kwitansi-val">{no_kwitansi if no_kwitansi else "&nbsp;"}</div>
-                </div>
-                <div class="kwitansi-row">
-                    <div class="kwitansi-label">Telah terima dari</div>
-                    <div class="kwitansi-colon">:</div>
-                    <div class="kwitansi-val">{telah_terima_dari if telah_terima_dari else "&nbsp;"}</div>
-                </div>
-                <div class="kwitansi-row">
-                    <div class="kwitansi-label">Banyaknya Uang</div>
-                    <div class="kwitansi-colon">:</div>
-                    <div class="kwitansi-val kwitansi-terbilang-box">{banyaknya_uang}</div>
-                </div>
-                <div class="kwitansi-row">
-                    <div class="kwitansi-label">Untuk Pembayaran</div>
-                    <div class="kwitansi-colon">:</div>
-                    <div class="kwitansi-val">{rincian_pembayaran_teks if rincian_pembayaran_teks else "&nbsp;"}</div>
-                </div>
+    no_kw_display = no_kwitansi if no_kwitansi else "&nbsp;"
+    penerima_kw_display = telah_terima_dari if telah_terima_dari else "&nbsp;"
+    rincian_kw_display = rincian_pembayaran_teks if rincian_pembayaran_teks else "&nbsp;"
+    konsumen_kw_display = nama_konsumen if nama_konsumen else "............................"
+    petugas_kw_display = nama_penerima_kw if nama_penerima_kw else "............................"
+    tgl_kw_str = tgl_kw.strftime("%d %B %Y")
 
-                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; font-size: 12.5px; text-align: center;">
-                    <div style="width: 45%;">
-                        <div style="margin-bottom: 42px;">Tanda terima,<br>Konsumen / Customer</div>
-                        <div>( <strong>{nama_konsumen if nama_konsumen else "............................"}</strong> )</div>
-                    </div>
-                    <div style="width: 50%;">
-                        <div style="margin-bottom: 4px;">{kota_kw}, {tgl_kw.strftime("%d %B %Y")}</div>
-                        {stempel_html}
-                        <div style="margin-top: 8px; margin-bottom: 36px;">Hormat Kami,</div>
-                        <div>( <strong>{nama_penerima_kw if nama_penerima_kw else "............................"}</strong> )</div>
-                    </div>
-                </div>
-                {info_rek_kw_html}
-            </div>
-        </div>
-    </div>
-    """
+    isi_kwitansi = (
+        f'<div class="kwitansi-box">'
+        f'<div class="kwitansi-kop">'
+        f'<div class="kwitansi-kop-nama">KAUMPANDAK CITY WATERPARK</div>'
+        f'<div class="kwitansi-kop-alamat">Jl. Setu Sela Rw. 01 Rt. 06 Rt. 03 Karadenan, Cibinong - Bogor.</div>'
+        f'</div>'
+        f'<div class="kwitansi-body-wrap">'
+        f'<div class="kwitansi-left">'
+        f'<div>'
+        f'<div class="kwitansi-title-vert">KWITANSI</div>'
+        f'<div style="font-size: 12.5px; margin-bottom: 8px;">'
+        f'<div>{cb_kw_transfer} <strong>Transfer</strong></div>'
+        f'<div>{cb_kw_tunai} <strong>Tunai</strong></div>'
+        f'</div>'
+        f'</div>'
+        f'<div>'
+        f'<div style="font-size: 12px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>'
+        f'<div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>'
+        f'</div>'
+        f'</div>'
+        f'<div class="kwitansi-right">'
+        f'<div class="kwitansi-row"><div class="kwitansi-label">No.</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{no_kw_display}</div></div>'
+        f'<div class="kwitansi-row"><div class="kwitansi-label">Telah terima dari</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{penerima_kw_display}</div></div>'
+        f'<div class="kwitansi-row"><div class="kwitansi-label">Banyaknya Uang</div><div class="kwitansi-colon">:</div><div class="kwitansi-val kwitansi-terbilang-box">{banyaknya_uang}</div></div>'
+        f'<div class="kwitansi-row"><div class="kwitansi-label">Untuk Pembayaran</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{rincian_kw_display}</div></div>'
+        f'<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; font-size: 12.5px; text-align: center;">'
+        f'<div style="width: 45%;"><div style="margin-bottom: 42px;">Tanda terima,<br>Konsumen / Customer</div><div>( <strong>{konsumen_kw_display}</strong> )</div></div>'
+        f'<div style="width: 50%;"><div style="margin-bottom: 4px;">{kota_kw}, {tgl_kw_str}</div>{stempel_html}<div style="margin-top: 8px; margin-bottom: 36px;">Hormat Kami,</div><div>( <strong>{petugas_kw_display}</strong> )</div></div>'
+        f'</div>'
+        f'{info_rek_kw_html}'
+        f'</div>'
+        f'</div>'
+        f'</div>'
+    )
 
     kwitansi_print_css = """
     .kwitansi-box { width: 100% !important; max-width: 100% !important; padding: 16px 20px; background: #eef6fc !important; border: 2px solid #2b6cb0 !important; border-radius: 6px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; }
