@@ -474,7 +474,7 @@ with tab_bukti:
     with col_k_input:
         st.header("🧾 1. Input Bukti Transaksi")
         no_bukti = st.text_input("No. Bukti Transaksi", "")
-        telah_terima_dari = st.text_input("Telah terima dari", "TK Puspa Sari")
+        telah_terima_dari = st.text_input("Telah terima dari", "")
 
         mode_hitung_kw = st.radio(
             "Perhitungan Jumlah Rp",
@@ -484,22 +484,22 @@ with tab_bukti:
 
         uraian_kegiatan = st.text_input(
             "Uraian Pembayaran",
-            f"Kegiatan Renang Tgl {datetime.today().strftime('%d %B %Y')}",
+            f"Kegiatan Renang - Tgl {datetime.today().strftime('%d %B %Y')}",
         )
 
         if mode_hitung_kw == "Hitung Otomatis (Orang x Harga)":
             c_org, c_hrg = st.columns(2)
             with c_org:
-                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=37, step=1)
+                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=0, step=1)
             with c_hrg:
-                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=15000, step=1000)
+                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=0, step=1000)
             nominal_kwitansi = float(jml_orang_kw * harga_orang_kw)
             st.info(f"Rincian: **{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}** = **{format_rupiah(nominal_kwitansi)}**")
             rincian_pembayaran_teks = f"{uraian_kegiatan} — {jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"
         else:
             jml_orang_kw = 0
             nominal_kwitansi = float(
-                st.number_input("Jumlah Rp", min_value=0.0, value=555000.0, step=5000.0)
+                st.number_input("Jumlah Rp", min_value=0.0, value=0.0, step=5000.0)
             )
             rincian_pembayaran_teks = uraian_kegiatan
 
