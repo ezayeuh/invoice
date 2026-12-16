@@ -204,13 +204,13 @@ st.markdown(
         color: #1d4ed8;
         border: 2.5px solid #1d4ed8;
         border-radius: 6px;
-        padding: 2px 10px;
+        padding: 2px 12px;
         font-weight: 900;
-        font-size: 13px;
+        font-size: 14px;
         letter-spacing: 2px;
         transform: rotate(-10deg);
-        background-color: rgba(219, 234, 254, 0.55);
-        margin-top: 6px;
+        background-color: rgba(219, 234, 254, 0.75);
+        margin: 6px 0 8px 0;
     }
 
     @media print {
@@ -528,7 +528,7 @@ with tab_kwitansi:
         f'<div class="kwitansi-row"><div class="kwitansi-label">Untuk Pembayaran</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{rincian_kw_display}</div></div>'
         f'<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; font-size: 12.5px; text-align: center;">'
         f'<div style="width: 45%;"><div style="margin-bottom: 42px;">Tanda terima,<br>Konsumen / Customer</div><div>( <strong>{konsumen_kw_display}</strong> )</div></div>'
-        f'<div style="width: 50%;"><div style="margin-bottom: 4px;">{kota_kw}, {tgl_kw_str}</div>{stempel_html}<div style="margin-top: 8px; margin-bottom: 36px;">Hormat Kami,</div><div>( <strong>{petugas_kw_display}</strong> )</div></div>'
+        f'<div style="width: 50%;"><div style="margin-bottom: 6px;">{kota_kw}, {tgl_kw_str}</div><div style="margin-bottom: 6px;">Hormat Kami,</div>{stempel_html}<div>( <strong>{petugas_kw_display}</strong> )</div></div>'
         f'</div>'
         f'{info_rek_kw_html}'
         f'</div>'
@@ -551,7 +551,7 @@ with tab_kwitansi:
     .kwitansi-val { flex: 1; border-bottom: 1.5px solid #2b6cb0 !important; padding: 1px 6px 2px 6px; min-height: 22px; font-weight: 600; }
     .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 4px solid #1e4e8c !important; padding: 5px 8px; font-style: italic; font-weight: 600; border-radius: 3px; }
     .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 7px 8px; font-size: 15px; font-weight: 900; color: #102a43 !important; margin-top: 6px; }
-    .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2.5px solid #1d4ed8 !important; border-radius: 6px; padding: 2px 10px; font-weight: 900; font-size: 13px; letter-spacing: 2px; transform: rotate(-10deg); background-color: #dbeafe !important; margin-top: 6px; }
+    .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2.5px solid #1d4ed8 !important; border-radius: 6px; padding: 2px 12px; font-weight: 900; font-size: 14px; letter-spacing: 2px; transform: rotate(-10deg); background-color: #dbeafe !important; margin: 6px 0 8px 0; }
     """
 
     safe_filename_kw = f"Kwitansi_{clean_filename(telah_terima_dari)}_{clean_filename(no_kwitansi or tgl_kw.strftime('%Y%m%d'))}.pdf"
