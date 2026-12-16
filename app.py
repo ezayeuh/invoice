@@ -3,7 +3,7 @@ import pandas as pd
 from datetime import datetime
 import base64
 
-st.set_page_config(page_title="Auto Invoice & Kwitansi KCW", layout="wide")
+st.set_page_config(page_title="Auto Invoice & Bukti Transaksi KCW", layout="wide")
 
 
 def terbilang(n):
@@ -100,7 +100,7 @@ st.markdown(
     .footer-note { margin-top: 15px; font-size: 10px; text-align: center; font-style: italic; color: #666; border-top: 1px dashed #ccc; padding-top: 8px; }
     .label-header { color: #005f8c; font-weight: bold; font-size: 14px; text-transform: uppercase; margin-bottom: 4px; display: inline-block;}
 
-    /* --- STYLE KWITANSI TRANSAKSI --- */
+    /* --- STYLE BUKTI TRANSAKSI --- */
     .kwitansi-box * { box-sizing: border-box; }
     .kwitansi-box {
         width: 100%;
@@ -139,7 +139,7 @@ st.markdown(
         align-items: stretch;
     }
     .kwitansi-left {
-        width: 155px;
+        width: 160px;
         flex-shrink: 0;
         border-right: 1.5px dashed #6390c4;
         padding-right: 12px;
@@ -154,14 +154,15 @@ st.markdown(
     .kwitansi-title-vert {
         text-align: center;
         font-weight: 900;
-        font-size: 17px;
-        letter-spacing: 3px;
+        font-size: 14px;
+        letter-spacing: 1.5px;
         color: #1e4e8c;
         border: 1.5px solid #2b6cb0;
         background-color: #dcebfa;
-        padding: 5px 4px;
+        padding: 6px 6px;
         border-radius: 4px;
         margin-bottom: 10px;
+        line-height: 1.25;
     }
     .kwitansi-row {
         display: flex;
@@ -310,8 +311,8 @@ def render_print_button(html_content, filename, styles_extra=""):
     )
 
 
-tab_invoice, tab_kwitansi = st.tabs(
-    ["📄 Invoice Club Renang (Excel)", "🧾 Kwitansi Transaksi"]
+tab_invoice, tab_bukti = st.tabs(
+    ["📄 Invoice Club Renang (Excel)", "🧾 Bukti Transaksi"]
 )
 
 # =====================================================================
@@ -465,14 +466,14 @@ with tab_invoice:
 
 
 # =====================================================================
-# TAB 2: KWITANSI TRANSAKSI (FORMAT KWITANSI KCW)
+# TAB 2: BUKTI TRANSAKSI (FORMAT BUKTI TRANSAKSI KCW)
 # =====================================================================
-with tab_kwitansi:
+with tab_bukti:
     col_k_input, col_k_preview = st.columns([1, 2])
 
     with col_k_input:
-        st.header("🧾 1. Input Kwitansi")
-        no_kwitansi = st.text_input("No. Kwitansi", "")
+        st.header("🧾 1. Input Bukti Transaksi")
+        no_bukti = st.text_input("No. Bukti Transaksi", "")
         telah_terima_dari = st.text_input("Telah terima dari", "TK Puspa Sari")
 
         mode_hitung_kw = st.radio(
@@ -507,7 +508,7 @@ with tab_kwitansi:
 
         metode_kw = st.radio("Metode Bayar", ["Transfer", "Tunai"], index=1, horizontal=True)
         kota_kw = st.text_input("Kota", "Bogor")
-        tgl_kw = st.date_input("Tanggal Kwitansi", datetime.today())
+        tgl_kw = st.date_input("Tanggal Bukti Transaksi", datetime.today())
         nama_konsumen = st.text_input("Nama Konsumen / Customer", "")
         nama_penerima_kw = st.text_input("Hormat Kami / Penerima", "Admin KCW")
         tampilkan_stempel_lunas = st.checkbox("Tampilkan Stempel LUNAS", value=True)
@@ -524,7 +525,7 @@ with tab_kwitansi:
     if tampilkan_info_rekening_kw:
         info_rek_kw_html = f"""<table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-top: 12px;"><tr><td style="width: 55%; padding: 8px 10px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 11px; line-height: 16px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128179; TRANSFER BANK:</div>&bull; Bank BCA<br>&bull; No. Rek: <b>1234567890</b><br>&bull; a.n. Kaumpandak City Waterpark</td><td style="width: 45%; padding: 8px 10px; vertical-align: top; border: none; text-align: center; font-size: 11px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 3px;">&#128241; PEMBAYARAN QRIS:</div><img src="{qris_direct_url}" width="42" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br><span style="font-size: 8px; color: #666;">Scan untuk Membayar</span></td></tr></table>"""
 
-    no_kw_display = no_kwitansi if no_kwitansi else "&nbsp;"
+    no_kw_display = no_bukti if no_bukti else "&nbsp;"
     penerima_kw_display = telah_terima_dari if telah_terima_dari else "&nbsp;"
     rincian_kw_display = rincian_pembayaran_teks if rincian_pembayaran_teks else "&nbsp;"
     konsumen_kw_display = nama_konsumen if nama_konsumen else "............................"
@@ -540,7 +541,7 @@ with tab_kwitansi:
         f'<div class="kwitansi-body-wrap">'
         f'<div class="kwitansi-left">'
         f'<div>'
-        f'<div class="kwitansi-title-vert">KWITANSI</div>'
+        f'<div class="kwitansi-title-vert">BUKTI<br>TRANSAKSI</div>'
         f'<div style="font-size: 12.5px; margin-bottom: 8px;">'
         f'<div>{cb_kw_transfer} <strong>Transfer</strong></div>'
         f'<div>{cb_kw_tunai} <strong>Tunai</strong></div>'
@@ -583,7 +584,7 @@ with tab_kwitansi:
     .kwitansi-body-wrap { display: flex; gap: 16px; align-items: stretch; }
     .kwitansi-left { width: 160px; flex-shrink: 0; border-right: 1.5px dashed #6390c4 !important; padding-right: 12px; display: flex; flex-direction: column; justify-content: space-between; }
     .kwitansi-right { flex: 1; }
-    .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 17px; letter-spacing: 3px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 5px 4px; border-radius: 4px; margin-bottom: 10px; }
+    .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 14px; letter-spacing: 1.5px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 6px 6px; border-radius: 4px; margin-bottom: 10px; line-height: 1.25; }
     .kwitansi-row { display: flex; align-items: baseline; margin-bottom: 9px; font-size: 13px; line-height: 1.4; }
     .kwitansi-label { width: 132px; flex-shrink: 0; font-weight: 600; }
     .kwitansi-colon { width: 12px; flex-shrink: 0; font-weight: bold; }
@@ -597,9 +598,9 @@ with tab_kwitansi:
     .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2.5px solid #1d4ed8 !important; border-radius: 6px; padding: 2px 12px; font-weight: 900; font-size: 14px; letter-spacing: 2px; transform: rotate(-10deg); background-color: #dbeafe !important; }
     """
 
-    safe_filename_kw = f"Kwitansi_{clean_filename(telah_terima_dari)}_{clean_filename(no_kwitansi or tgl_kw.strftime('%Y%m%d'))}.pdf"
+    safe_filename_kw = f"Bukti_Transaksi_{clean_filename(telah_terima_dari)}_{clean_filename(no_bukti or tgl_kw.strftime('%Y%m%d'))}.pdf"
 
     with col_k_preview:
-        st.header("🧾 2. Preview & Cetak Kwitansi")
+        st.header("🧾 2. Preview & Cetak Bukti Transaksi")
         render_print_button(isi_kwitansi, safe_filename_kw, kwitansi_print_css)
         st.markdown(isi_kwitansi, unsafe_allow_html=True)
