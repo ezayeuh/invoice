@@ -212,34 +212,27 @@ st.markdown(
         background-color: #dcebfa;
         border: 1.5px solid #2b6cb0;
         border-radius: 4px;
-        padding: 5px 8px;
+        padding: 4px 6px;
         font-size: 12px;
         font-weight: 900;
         color: #102a43;
         text-align: left;
         margin-top: 2px;
-        min-width: 125px;
     }
     .kwitansi-ttd-grid {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
         margin-top: 10px;
-        gap: 10px;
         font-size: 10px;
         line-height: 1.2;
         text-align: center;
     }
-    .kwitansi-ttd-col-jumlah {
-        width: 28%;
-        text-align: left;
-        align-self: flex-end;
-    }
     .kwitansi-ttd-col-kiri {
-        width: 34%;
+        width: 45%;
     }
     .kwitansi-ttd-col-kanan {
-        width: 38%;
+        width: 50%;
     }
     .kwitansi-ttd-space {
         height: 36px;
@@ -565,10 +558,14 @@ with tab_bukti:
         f'<div class="kwitansi-body-wrap">'
         f'<div class="kwitansi-left">'
         f'<div class="kwitansi-title-vert">BUKTI<br>TRANSAKSI</div>'
-        f'<div style="font-size: 10.5px; line-height: 1.5; margin-top: 4px;">'
+        f'<div style="font-size: 10.5px; line-height: 1.45; margin-bottom: 6px;">'
         f'<div>{cb_kw_transfer} <strong>Transfer</strong></div>'
         f'<div>{cb_kw_qris} <strong>QRIS</strong></div>'
         f'<div>{cb_kw_tunai} <strong>Tunai</strong></div>'
+        f'</div>'
+        f'<div style="margin-top: 2px;">'
+        f'<div style="font-size: 9.5px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>'
+        f'<div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>'
         f'</div>'
         f'</div>'
         f'<div class="kwitansi-right">'
@@ -579,10 +576,6 @@ with tab_bukti:
         f'<div class="kwitansi-row"><div class="kwitansi-label">Untuk Pembayaran</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{rincian_kw_display}</div></div>'
         f'</div>'
         f'<div class="kwitansi-ttd-grid">'
-        f'<div class="kwitansi-ttd-col-jumlah">'
-        f'<div style="font-size: 9.5px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>'
-        f'<div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>'
-        f'</div>'
         f'<div class="kwitansi-ttd-col-kiri">'
         f'<div>Tanda terima,<br>Konsumen / Customer</div>'
         f'<div class="kwitansi-ttd-space">&nbsp;</div>'
@@ -615,11 +608,10 @@ with tab_bukti:
     .kwitansi-colon { width: 8px; flex-shrink: 0; font-weight: bold; }
     .kwitansi-val { flex: 1; border-bottom: 1px solid #2b6cb0 !important; padding: 0px 4px 1px 4px; min-height: 15px; font-weight: 600; }
     .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 3px solid #1e4e8c !important; padding: 2px 6px; font-style: italic; font-weight: 600; border-radius: 3px; font-size: 10px; }
-    .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: 900; color: #102a43 !important; margin-top: 2px; min-width: 125px; }
-    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; gap: 10px; font-size: 10px; line-height: 1.2; text-align: center; }
-    .kwitansi-ttd-col-jumlah { width: 28%; text-align: left; align-self: flex-end; }
-    .kwitansi-ttd-col-kiri { width: 34%; }
-    .kwitansi-ttd-col-kanan { width: 38%; }
+    .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 4px 6px; font-size: 12px; font-weight: 900; color: #102a43 !important; margin-top: 2px; }
+    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; font-size: 10px; line-height: 1.2; text-align: center; }
+    .kwitansi-ttd-col-kiri { width: 45%; }
+    .kwitansi-ttd-col-kanan { width: 50%; }
     .kwitansi-ttd-space { height: 34px; display: flex; align-items: center; justify-content: center; position: relative; }
     .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2px solid #1d4ed8 !important; border-radius: 4px; padding: 1px 8px; font-weight: 900; font-size: 10.5px; letter-spacing: 1.5px; transform: rotate(-10deg); background-color: #dbeafe !important; }
     """
