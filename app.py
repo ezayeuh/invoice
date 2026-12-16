@@ -150,7 +150,7 @@ st.markdown(
         padding-right: 10px;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: flex-start;
     }
     .kwitansi-right {
         flex: 1;
@@ -169,7 +169,7 @@ st.markdown(
         background-color: #dcebfa;
         padding: 3px 4px;
         border-radius: 4px;
-        margin-bottom: 5px;
+        margin-bottom: 6px;
         line-height: 1.15;
     }
     .kwitansi-row {
@@ -212,27 +212,34 @@ st.markdown(
         background-color: #dcebfa;
         border: 1.5px solid #2b6cb0;
         border-radius: 4px;
-        padding: 4px 6px;
+        padding: 5px 8px;
         font-size: 12px;
         font-weight: 900;
         color: #102a43;
         text-align: left;
         margin-top: 2px;
+        min-width: 125px;
     }
     .kwitansi-ttd-grid {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
         margin-top: 10px;
+        gap: 10px;
         font-size: 10px;
         line-height: 1.2;
         text-align: center;
     }
+    .kwitansi-ttd-col-jumlah {
+        width: 28%;
+        text-align: left;
+        align-self: flex-end;
+    }
     .kwitansi-ttd-col-kiri {
-        width: 45%;
+        width: 34%;
     }
     .kwitansi-ttd-col-kanan {
-        width: 50%;
+        width: 38%;
     }
     .kwitansi-ttd-space {
         height: 36px;
@@ -504,16 +511,16 @@ with tab_bukti:
         if mode_hitung_kw == "Hitung Otomatis (Orang x Harga)":
             c_org, c_hrg = st.columns(2)
             with c_org:
-                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=0, step=1)
+                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=37, step=1)
             with c_hrg:
-                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=0, step=1000)
+                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=15000, step=1000)
             nominal_kwitansi = float(jml_orang_kw * harga_orang_kw)
             st.info(f"Rincian: **{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}** = **{format_rupiah(nominal_kwitansi)}**")
             rincian_pembayaran_teks = f"{uraian_kegiatan} — {jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"
         else:
             jml_orang_kw = 0
             nominal_kwitansi = float(
-                st.number_input("Jumlah Rp", min_value=0.0, value=0.0, step=5000.0)
+                st.number_input("Jumlah Rp", min_value=0.0, value=555000.0, step=5000.0)
             )
             rincian_pembayaran_teks = uraian_kegiatan
 
@@ -557,17 +564,11 @@ with tab_bukti:
         f'</div>'
         f'<div class="kwitansi-body-wrap">'
         f'<div class="kwitansi-left">'
-        f'<div>'
         f'<div class="kwitansi-title-vert">BUKTI<br>TRANSAKSI</div>'
-        f'<div style="font-size: 10.5px; line-height: 1.45; margin-bottom: 4px;">'
+        f'<div style="font-size: 10.5px; line-height: 1.5; margin-top: 4px;">'
         f'<div>{cb_kw_transfer} <strong>Transfer</strong></div>'
         f'<div>{cb_kw_qris} <strong>QRIS</strong></div>'
         f'<div>{cb_kw_tunai} <strong>Tunai</strong></div>'
-        f'</div>'
-        f'</div>'
-        f'<div>'
-        f'<div style="font-size: 9.5px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>'
-        f'<div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>'
         f'</div>'
         f'</div>'
         f'<div class="kwitansi-right">'
@@ -578,6 +579,10 @@ with tab_bukti:
         f'<div class="kwitansi-row"><div class="kwitansi-label">Untuk Pembayaran</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{rincian_kw_display}</div></div>'
         f'</div>'
         f'<div class="kwitansi-ttd-grid">'
+        f'<div class="kwitansi-ttd-col-jumlah">'
+        f'<div style="font-size: 9.5px; font-weight: 700; color: #1e4e8c;">Jumlah Rp.</div>'
+        f'<div class="kwitansi-nominal-box">{format_rupiah(nominal_kwitansi)}</div>'
+        f'</div>'
         f'<div class="kwitansi-ttd-col-kiri">'
         f'<div>Tanda terima,<br>Konsumen / Customer</div>'
         f'<div class="kwitansi-ttd-space">&nbsp;</div>'
@@ -602,18 +607,19 @@ with tab_bukti:
     .kwitansi-kop-nama { font-size: 14px; font-weight: 900; color: #1e4e8c !important; letter-spacing: 0.5px; line-height: 1.15; }
     .kwitansi-kop-alamat { font-size: 8.5px; color: #2c5282 !important; line-height: 1.2; }
     .kwitansi-body-wrap { display: flex; gap: 12px; align-items: stretch; flex: 1; }
-    .kwitansi-left { width: 130px; flex-shrink: 0; border-right: 1.5px dashed #6390c4 !important; padding-right: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kwitansi-left { width: 130px; flex-shrink: 0; border-right: 1.5px dashed #6390c4 !important; padding-right: 10px; display: flex; flex-direction: column; justify-content: flex-start; }
     .kwitansi-right { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
-    .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 11px; letter-spacing: 1px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 3px 4px; border-radius: 4px; margin-bottom: 5px; line-height: 1.15; }
+    .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 11px; letter-spacing: 1px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 3px 4px; border-radius: 4px; margin-bottom: 6px; line-height: 1.15; }
     .kwitansi-row { display: flex; align-items: baseline; margin-bottom: 4px; font-size: 10.5px; line-height: 1.25; }
     .kwitansi-label { width: 105px; flex-shrink: 0; font-weight: 600; }
     .kwitansi-colon { width: 8px; flex-shrink: 0; font-weight: bold; }
     .kwitansi-val { flex: 1; border-bottom: 1px solid #2b6cb0 !important; padding: 0px 4px 1px 4px; min-height: 15px; font-weight: 600; }
     .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 3px solid #1e4e8c !important; padding: 2px 6px; font-style: italic; font-weight: 600; border-radius: 3px; font-size: 10px; }
-    .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 4px 6px; font-size: 12px; font-weight: 900; color: #102a43 !important; margin-top: 2px; }
-    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; font-size: 10px; line-height: 1.2; text-align: center; }
-    .kwitansi-ttd-col-kiri { width: 45%; }
-    .kwitansi-ttd-col-kanan { width: 50%; }
+    .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: 900; color: #102a43 !important; margin-top: 2px; min-width: 125px; }
+    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; gap: 10px; font-size: 10px; line-height: 1.2; text-align: center; }
+    .kwitansi-ttd-col-jumlah { width: 28%; text-align: left; align-self: flex-end; }
+    .kwitansi-ttd-col-kiri { width: 34%; }
+    .kwitansi-ttd-col-kanan { width: 38%; }
     .kwitansi-ttd-space { height: 34px; display: flex; align-items: center; justify-content: center; position: relative; }
     .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2px solid #1d4ed8 !important; border-radius: 4px; padding: 1px 8px; font-weight: 900; font-size: 10.5px; letter-spacing: 1.5px; transform: rotate(-10deg); background-color: #dbeafe !important; }
     """
