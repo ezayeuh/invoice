@@ -460,7 +460,7 @@ with tab_kwitansi:
     with col_k_input:
         st.header("🧾 1. Input Kwitansi")
         no_kwitansi = st.text_input("No. Kwitansi", "")
-        telah_terima_dari = st.text_input("Telah terima dari", "TK Puspa Sari")[cite: 7]
+        telah_terima_dari = st.text_input("Telah terima dari", "TK Puspa Sari")
 
         mode_hitung_kw = st.radio(
             "Perhitungan Jumlah Rp",
@@ -471,41 +471,41 @@ with tab_kwitansi:
         uraian_kegiatan = st.text_input(
             "Uraian Pembayaran",
             f"Kegiatan Renang Tgl {datetime.today().strftime('%d %B %Y')}",
-        )[cite: 7]
+        )
 
         if mode_hitung_kw == "Hitung Otomatis (Orang x Harga)":
             c_org, c_hrg = st.columns(2)
             with c_org:
-                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=37, step=1)[cite: 7]
+                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=37, step=1)
             with c_hrg:
-                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=15000, step=1000)[cite: 7]
+                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=15000, step=1000)
             nominal_kwitansi = float(jml_orang_kw * harga_orang_kw)
-            st.info(f"Rincian: **{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}** = **{format_rupiah(nominal_kwitansi)}**")[cite: 7]
-            rincian_pembayaran_teks = f"{uraian_kegiatan} — {jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"[cite: 7]
+            st.info(f"Rincian: **{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}** = **{format_rupiah(nominal_kwitansi)}**")
+            rincian_pembayaran_teks = f"{uraian_kegiatan} — {jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"
         else:
             jml_orang_kw = 0
             nominal_kwitansi = float(
                 st.number_input("Jumlah Rp", min_value=0.0, value=555000.0, step=5000.0)
-            )[cite: 7]
+            )
             rincian_pembayaran_teks = uraian_kegiatan
 
         terbilang_otomatis = (terbilang(nominal_kwitansi) + " Rupiah").strip()
-        banyaknya_uang = st.text_input("Banyaknya Uang", value=terbilang_otomatis)[cite: 7]
+        banyaknya_uang = st.text_input("Banyaknya Uang", value=terbilang_otomatis)
 
-        metode_kw = st.radio("Metode Bayar", ["Transfer", "Tunai"], index=1, horizontal=True)[cite: 7]
-        kota_kw = st.text_input("Kota", "Bogor")[cite: 7]
-        tgl_kw = st.date_input("Tanggal Kwitansi", datetime.today())[cite: 7]
-        nama_konsumen = st.text_input("Nama Konsumen / Customer", "")[cite: 7]
-        nama_penerima_kw = st.text_input("Hormat Kami / Penerima", "Admin KCW")[cite: 7]
-        tampilkan_stempel_lunas = st.checkbox("Tampilkan Stempel LUNAS", value=True)[cite: 7]
+        metode_kw = st.radio("Metode Bayar", ["Transfer", "Tunai"], index=1, horizontal=True)
+        kota_kw = st.text_input("Kota", "Bogor")
+        tgl_kw = st.date_input("Tanggal Kwitansi", datetime.today())
+        nama_konsumen = st.text_input("Nama Konsumen / Customer", "")
+        nama_penerima_kw = st.text_input("Hormat Kami / Penerima", "Admin KCW")
+        tampilkan_stempel_lunas = st.checkbox("Tampilkan Stempel LUNAS", value=True)
         tampilkan_info_rekening_kw = st.checkbox("Sertakan Info Transfer Bank & QRIS", value=False)
 
-    cb_kw_transfer = "&#9745;" if metode_kw == "Transfer" else "&#9744;"[cite: 7]
-    cb_kw_tunai = "&#9745;" if metode_kw == "Tunai" else "&#9744;"[cite: 7]
+    cb_kw_transfer = "&#9745;" if metode_kw == "Transfer" else "&#9744;"
+    cb_kw_tunai = "&#9745;" if metode_kw == "Tunai" else "&#9744;"
 
     stempel_html = (
         '<div class="stempel-lunas">LUNAS</div>' if tampilkan_stempel_lunas else ""
-    )[cite: 7]
+    )
 
     info_rek_kw_html = ""
     if tampilkan_info_rekening_kw:
@@ -605,7 +605,7 @@ with tab_kwitansi:
     .stempel-lunas { display: inline-block; color: #1d4ed8 !important; border: 2.5px solid #1d4ed8 !important; border-radius: 6px; padding: 2px 10px; font-weight: 900; font-size: 13px; letter-spacing: 2px; transform: rotate(-10deg); background-color: #dbeafe !important; margin-top: 6px; }
     """
 
-    safe_filename_kw = f"Kwitansi_{clean_filename(telah_terima_dari)}_{clean_filename(no_kwitansi or tgl_kw.strftime('%Y%m%d'))}.pdf"[cite: 7]
+    safe_filename_kw = f"Kwitansi_{clean_filename(telah_terima_dari)}_{clean_filename(no_kwitansi or tgl_kw.strftime('%Y%m%d'))}.pdf"
 
     with col_k_preview:
         st.header("🧾 2. Preview & Cetak Kwitansi")
