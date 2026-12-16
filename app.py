@@ -245,6 +245,10 @@ st.markdown(
     }
 
     @media print {
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
         * {
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
@@ -282,8 +286,8 @@ def render_print_button(html_content, filename, styles_extra=""):
         printWindow.document.write('<html><head><meta charset="utf-8"><title>{filename}</title>');
         printWindow.document.write('<style>');
         printWindow.document.write('* {{ box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }}');
-        printWindow.document.write('@page {{ size: A4 portrait; margin: 10mm; }} ');
-        printWindow.document.write('body {{ font-family: "Segoe UI", Arial, sans-serif; color: #333; padding: 0; margin: 0; font-size: 13.5px; line-height: 20px; }} ');
+        printWindow.document.write('@page {{ size: A4 portrait; margin: 0; }} ');
+        printWindow.document.write('body {{ font-family: "Segoe UI", Arial, sans-serif; color: #333; padding: 10mm; margin: 0; font-size: 13.5px; line-height: 20px; }} ');
         printWindow.document.write('.preview-box {{ width: 100% !important; max-width: 100% !important; border: none !important; border-top: 10px solid #008CBA !important; box-shadow: none !important; padding: 10px !important; margin: 0 !important; border-radius: 0 !important; }} ');
         printWindow.document.write('.header-title {{ text-align: center; font-weight: 900; font-size: 24px; color: #005f8c; margin-bottom: 4px; letter-spacing: 0.5px; }} ');
         printWindow.document.write('.sub-title {{ text-align: center; font-weight: bold; font-size: 13.5px; background-color: #008CBA !important; color: #fff !important; margin-bottom: 15px; padding: 6px; border-radius: 4px; }} ');
