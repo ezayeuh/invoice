@@ -117,13 +117,12 @@ st.markdown(
         position: relative;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
     }
     .kwitansi-kop {
         text-align: center;
         border-bottom: 1.5px double #2b6cb0;
         padding-bottom: 4px;
-        margin-bottom: 7px;
+        margin-bottom: 8px;
     }
     .kwitansi-kop-nama {
         font-size: 14.5px;
@@ -158,7 +157,7 @@ st.markdown(
         min-width: 0;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: flex-start;
     }
     .kwitansi-title-vert {
         text-align: center;
@@ -176,7 +175,7 @@ st.markdown(
     .kwitansi-row {
         display: flex;
         align-items: baseline;
-        margin-bottom: 4px;
+        margin-bottom: 5px;
         font-size: 10.5px;
         line-height: 1.25;
     }
@@ -224,7 +223,7 @@ st.markdown(
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        margin-top: 4px;
+        margin-top: 10px;
         font-size: 10px;
         line-height: 1.2;
         text-align: center;
@@ -598,13 +597,13 @@ with tab_bukti:
     )
 
     kwitansi_print_css = """
-    .kwitansi-box { width: 100% !important; max-width: 100% !important; height: 9.2cm !important; min-height: 9.2cm !important; padding: 8px 14px; background: #eef6fc !important; border: 1.5px solid #2b6cb0 !important; border-radius: 5px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; display: flex; flex-direction: column; justify-content: space-between; }
+    .kwitansi-box { width: 100% !important; max-width: 100% !important; height: 9.2cm !important; min-height: 9.2cm !important; padding: 8px 14px; background: #eef6fc !important; border: 1.5px solid #2b6cb0 !important; border-radius: 5px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; display: flex; flex-direction: column; }
     .kwitansi-kop { text-align: center; border-bottom: 1.5px double #2b6cb0 !important; padding-bottom: 3px; margin-bottom: 6px; }
     .kwitansi-kop-nama { font-size: 14px; font-weight: 900; color: #1e4e8c !important; letter-spacing: 0.5px; line-height: 1.15; }
     .kwitansi-kop-alamat { font-size: 8.5px; color: #2c5282 !important; line-height: 1.2; }
     .kwitansi-body-wrap { display: flex; gap: 12px; align-items: stretch; flex: 1; }
     .kwitansi-left { width: 130px; flex-shrink: 0; border-right: 1.5px dashed #6390c4 !important; padding-right: 10px; display: flex; flex-direction: column; justify-content: space-between; }
-    .kwitansi-right { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .kwitansi-right { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
     .kwitansi-title-vert { text-align: center; font-weight: 900; font-size: 11px; letter-spacing: 1px; color: #1e4e8c !important; border: 1.5px solid #2b6cb0 !important; background-color: #dcebfa !important; padding: 3px 4px; border-radius: 4px; margin-bottom: 5px; line-height: 1.15; }
     .kwitansi-row { display: flex; align-items: baseline; margin-bottom: 4px; font-size: 10.5px; line-height: 1.25; }
     .kwitansi-label { width: 105px; flex-shrink: 0; font-weight: 600; }
@@ -612,7 +611,7 @@ with tab_bukti:
     .kwitansi-val { flex: 1; border-bottom: 1px solid #2b6cb0 !important; padding: 0px 4px 1px 4px; min-height: 15px; font-weight: 600; }
     .kwitansi-terbilang-box { background-color: #e3f0fc !important; border: 1px solid #90cdf4 !important; border-left: 3px solid #1e4e8c !important; padding: 2px 6px; font-style: italic; font-weight: 600; border-radius: 3px; font-size: 10px; }
     .kwitansi-nominal-box { background-color: #dcebfa !important; border: 1.5px solid #2b6cb0 !important; border-radius: 4px; padding: 4px 6px; font-size: 12px; font-weight: 900; color: #102a43 !important; margin-top: 2px; }
-    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4px; font-size: 10px; line-height: 1.2; text-align: center; }
+    .kwitansi-ttd-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; font-size: 10px; line-height: 1.2; text-align: center; }
     .kwitansi-ttd-col-kiri { width: 45%; }
     .kwitansi-ttd-col-kanan { width: 50%; }
     .kwitansi-ttd-space { height: 34px; display: flex; align-items: center; justify-content: center; position: relative; }
