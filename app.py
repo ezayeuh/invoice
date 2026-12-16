@@ -506,7 +506,9 @@ with tab_bukti:
         terbilang_otomatis = ((terbilang(nominal_kwitansi) or "Nol") + " Rupiah").strip()
         banyaknya_uang = st.text_input("Banyaknya Uang", value=terbilang_otomatis)
 
-        metode_kw = st.radio("Metode Bayar", ["Transfer", "Tunai"], index=1, horizontal=True)
+        metode_kw = st.radio(
+            "Metode Bayar", ["Transfer", "QRIS", "Tunai"], index=2, horizontal=True
+        )
         kota_kw = st.text_input("Kota", "Bogor")
         tgl_kw = st.date_input("Tanggal Bukti Transaksi", datetime.today())
         nama_konsumen = st.text_input("Nama Konsumen / Customer", "")
@@ -515,6 +517,7 @@ with tab_bukti:
         tampilkan_info_rekening_kw = st.checkbox("Sertakan Info Transfer Bank & QRIS", value=False)
 
     cb_kw_transfer = "&#9745;" if metode_kw == "Transfer" else "&#9744;"
+    cb_kw_qris = "&#9745;" if metode_kw == "QRIS" else "&#9744;"
     cb_kw_tunai = "&#9745;" if metode_kw == "Tunai" else "&#9744;"
 
     stempel_html = (
@@ -544,6 +547,7 @@ with tab_bukti:
         f'<div class="kwitansi-title-vert">BUKTI<br>TRANSAKSI</div>'
         f'<div style="font-size: 12.5px; margin-bottom: 8px;">'
         f'<div>{cb_kw_transfer} <strong>Transfer</strong></div>'
+        f'<div>{cb_kw_qris} <strong>QRIS</strong></div>'
         f'<div>{cb_kw_tunai} <strong>Tunai</strong></div>'
         f'</div>'
         f'</div>'
