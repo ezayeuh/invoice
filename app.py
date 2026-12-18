@@ -372,7 +372,7 @@ with tab_invoice:
         st.header("📝 2. Pengaturan")
         status_pembayaran = st.radio("Status Dokumen", ["LUNAS", "BELUM LUNAS"], horizontal=True)
 
-        default_club_name = "Nama Club..."
+        default_club_name = ""
         if uploaded_file is not None:
             try:
                 df_raw = pd.read_excel(uploaded_file, header=None)
@@ -437,38 +437,33 @@ with tab_invoice:
             except Exception as e:
                 st.error(f"Gagal membaca Excel: {e}")
 
-        no_invoice = st.text_input(
-            "No. Invoice",
-            f"INV-KCW-{datetime.today().year}-{datetime.today().month:02d}-XXX",
-        )
+        no_invoice = st.text_input("No. Invoice", "")
         tgl_bayar = st.date_input("Tanggal Dokumen", datetime.today())
         nama_club = st.text_input("Nama Club Renang", default_club_name)
-        nama_pj = st.text_input("Nama Penanggung Jawab", "Bpk/Ibu ...")
-        no_kontak = st.text_input("Nomor Kontak", "-")
+        nama_pj = st.text_input("Nama Penanggung Jawab", "")
+        no_kontak = st.text_input("Nomor Kontak", "")
 
-        keterangan_tabel = st.text_input(
-            "Keterangan di Tabel", "Pembayaran bulanan club renang"
-        )
-        periode = st.text_input("Periode Latihan", "Oktober 2026")
+        keterangan_tabel = st.text_input("Keterangan di Tabel", "")
+        periode = st.text_input("Periode Latihan", "")
         total_bayar = st.number_input("Total Pembayaran Akhir (Rp)", value=float(total_bayar))
 
         if status_pembayaran == "LUNAS":
             metode = st.radio(
                 "Metode Pembayaran", ["Tunai", "Transfer", "QRIS"], horizontal=True
             )
-            referensi = st.text_input("Keterangan / Ref. Pembayaran", "-")
+            referensi = st.text_input("Keterangan / Ref. Pembayaran", "")
         else:
             metode = "Transfer"
-            referensi = "-"
+            referensi = ""
 
-        petugas = st.text_input("Penerima/Petugas", "Admin KCW")
+        petugas = st.text_input("Penerima/Petugas", "")
 
     teks_terbilang = ((terbilang(total_bayar) or "Nol") + " Rupiah").strip().title()
     cb_tunai = "&#9745;" if metode == "Tunai" else "&#9744;"
     cb_transfer = "&#9745;" if metode == "Transfer" else "&#9744;"
     cb_qris = "&#9745;" if metode == "QRIS" else "&#9744;"
 
-    safe_filename_inv = f"{clean_filename(nama_club)}_{clean_filename(no_invoice)}.pdf"
+    safe_filename_inv = f"{clean_filename(nama_club or 'Invoice')}_{clean_filename(no_invoice or 'Draft')}.pdf"
 
     if status_pembayaran == "LUNAS":
         judul_dokumen = (
@@ -480,7 +475,7 @@ with tab_invoice:
         teks_penutup = "Terima kasih telah memilih Kaumpandak City Waterpark sebagai tempat latihan club renang Anda."
         teks_footer = "Dokumen ini merupakan bukti pembayaran yang sah setelah pembayaran diterima oleh pihak pengelola."
 
-        metode_pembayaran_html = f"""<table class="no-border" style="margin-bottom: 8px;"><tr><td width="30%"><strong>METODE PEMBAYARAN</strong></td><td width="5%">:</td><td>{cb_tunai} Tunai &nbsp;&nbsp; {cb_transfer} Transfer &nbsp;&nbsp; {cb_qris} QRIS</td></tr><tr><td>Keterangan / Ref. Pembayaran</td><td>:</td><td>{referensi}</td></tr><tr><td><strong>TOTAL DIBAYAR</strong></td><td>:</td><td><strong style="color: #008CBA !important; font-size: 14.5px;">{format_rupiah(total_bayar)}</strong></td></tr><tr><td><strong>Terbilang</strong></td><td>:</td><td><em>{teks_terbilang}</em></td></tr></table>"""
+        metode_pembayaran_html = f"""<table class="no-border" style="margin-bottom: 8px;"><tr><td width="30%"><strong>METODE PEMBAYARAN</strong></td><td width="5%">:</td><td>{cb_tunai} Tunai &nbsp;&nbsp; {cb_transfer} Transfer &nbsp;&nbsp; {cb_qris} QRIS</td></tr><tr><td>Keterangan / Ref. Pembayaran</td><td>:</td><td>{html.escape(referensi)}</td></tr><tr><td><strong>TOTAL DIBAYAR</strong></td><td>:</td><td><strong style="color: #008CBA !important; font-size: 14.5px;">{format_rupiah(total_bayar)}</strong></td></tr><tr><td><strong>Terbilang</strong></td><td>:</td><td><em>{teks_terbilang}</em></td></tr></table>"""
         info_pembayaran_html = ""
         penutup_html = f"""<p style="margin-top:10px; margin-bottom: 10px; font-weight: bold; color: #005f8c !important;">{teks_penutup}</p>"""
     else:
@@ -498,7 +493,7 @@ with tab_invoice:
         info_pembayaran_html = f"""<p style="margin-top:6px; margin-bottom: 4px; font-weight: bold;">Mohon segera melakukan pelunasan tagihan melalui informasi pembayaran di bawah ini:</p><table style="width: 100%; border-collapse: collapse; background-color: #f4f9fc !important; border: 1px solid #cce4ec; border-left: 5px solid #008CBA !important; margin-bottom: 10px;"><tr><td style="width: 55%; padding: 10px 12px; vertical-align: top; border: none; border-right: 1px solid #cce4ec; font-size: 12px; line-height: 18px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128179; TRANSFER BANK:</div>&bull; Bank BCA<br>&bull; No. Rek: <b>1234567890</b><br>&bull; a.n. Kaumpandak City Waterpark</td><td style="width: 45%; padding: 10px 12px; vertical-align: top; border: none; text-align: center; font-size: 12px;"><div style="font-weight: bold; color: #005f8c !important; margin-bottom: 4px;">&#128241; PEMBAYARAN QRIS:</div><img src="{qris_direct_url}" width="48" style="border: 1px solid #ccc; padding: 2px; background: #fff; border-radius: 4px;"><br><span style="font-size: 8.5px; color: #666;">Scan untuk Membayar</span></td></tr></table>"""
         penutup_html = f"""<p style="margin-top:8px; margin-bottom: 8px;">{teks_penutup}</p>"""
 
-    isi_invoice = f"""<div class="preview-box"><div class="header-title">KAUMPANDAK CITY WATERPARK</div><div class="sub-title">{judul_dokumen}</div><table class="no-border" style="margin-bottom: 12px;"><tr><td width="30%"><strong>NO. INVOICE</strong></td><td width="5%">:</td><td>{no_invoice}</td></tr><tr><td><strong>STATUS PEMBAYARAN</strong></td><td>:</td><td>{label_status}</td></tr><tr><td><strong>{label_tanggal}</strong></td><td>:</td><td>{tgl_bayar.strftime("%d %b %Y")}</td></tr></table><span class="label-header">{label_penerima}</span><table class="no-border" style="margin-bottom: 12px; border-left: 3px solid #008CBA; background-color: #fcfcfc !important;"><tr><td width="30%">Nama Club Renang</td><td width="5%">:</td><td><strong>{nama_club}</strong></td></tr><tr><td>Nama Penanggung Jawab</td><td>:</td><td>{nama_pj}</td></tr><tr><td>Nomor Kontak</td><td>:</td><td>{no_kontak}</td></tr></table><span class="label-header">RINCIAN PEMBAYARAN:</span><table class="main-table"><tr><th width="8%" style="text-align: center; white-space: nowrap;">NO.</th><th width="37%">KETERANGAN</th><th width="15%" style="text-align: center;">PESERTA</th><th width="15%" style="text-align: center;">PERIODE</th><th width="25%" style="text-align: right; padding-right: 15px;">TOTAL</th></tr><tr><td style="text-align: center;">1</td><td>{keterangan_tabel}</td><td style="text-align: center;">{jml_peserta} orang</td><td style="text-align: center;">{periode}</td><td style="text-align: right; padding-right: 15px;">{format_rupiah(total_bayar)}</td></tr></table>{metode_pembayaran_html}{info_pembayaran_html}{penutup_html}<div class="signature-box"><div><p>PENERIMA / PETUGAS</p><br><br><br><p>( <strong>{petugas}</strong> )</p></div><div><p>PENGELOLA KAUMPANDAK CITY WATERPARK</p><br><br><br><p>( ........................................ )</p></div></div><div class="footer-note">{teks_footer}</div></div>"""
+    isi_invoice = f"""<div class="preview-box"><div class="header-title">KAUMPANDAK CITY WATERPARK</div><div class="sub-title">{judul_dokumen}</div><table class="no-border" style="margin-bottom: 12px;"><tr><td width="30%"><strong>NO. INVOICE</strong></td><td width="5%">:</td><td>{html.escape(no_invoice)}</td></tr><tr><td><strong>STATUS PEMBAYARAN</strong></td><td>:</td><td>{label_status}</td></tr><tr><td><strong>{label_tanggal}</strong></td><td>:</td><td>{tgl_bayar.strftime("%d %b %Y")}</td></tr></table><span class="label-header">{label_penerima}</span><table class="no-border" style="margin-bottom: 12px; border-left: 3px solid #008CBA; background-color: #fcfcfc !important;"><tr><td width="30%">Nama Club Renang</td><td width="5%">:</td><td><strong>{html.escape(nama_club)}</strong></td></tr><tr><td>Nama Penanggung Jawab</td><td width="5%">:</td><td>{html.escape(nama_pj)}</td></tr><tr><td>Nomor Kontak</td><td>:</td><td>{html.escape(no_kontak)}</td></tr></table><span class="label-header">RINCIAN PEMBAYARAN:</span><table class="main-table"><tr><th width="8%" style="text-align: center; white-space: nowrap;">NO.</th><th width="37%">KETERANGAN</th><th width="15%" style="text-align: center;">PESERTA</th><th width="15%" style="text-align: center;">PERIODE</th><th width="25%" style="text-align: right; padding-right: 15px;">TOTAL</th></tr><tr><td style="text-align: center;">1</td><td>{html.escape(keterangan_tabel)}</td><td style="text-align: center;">{jml_peserta} orang</td><td style="text-align: center;">{html.escape(periode)}</td><td style="text-align: right; padding-right: 15px;">{format_rupiah(total_bayar)}</td></tr></table>{metode_pembayaran_html}{info_pembayaran_html}{penutup_html}<div class="signature-box"><div><p>PENERIMA / PETUGAS</p><br><br><br><p>( <strong>{html.escape(petugas)}</strong> )</p></div><div><p>PENGELOLA KAUMPANDAK CITY WATERPARK</p><br><br><br><p>( ........................................ )</p></div></div><div class="footer-note">{teks_footer}</div></div>"""
 
     with col_preview:
         st.header("📄 3. Preview & Cetak")
@@ -525,37 +520,42 @@ with tab_bukti:
 
         uraian_kegiatan = st.text_area(
             "Uraian Pembayaran",
-            f"Kegiatan Renang - Tgl {datetime.today().strftime('%d %B %Y')}",
+            "",
             height=68,
         )
 
         if mode_hitung_kw == "Hitung Otomatis (Orang x Harga)":
             c_org, c_hrg = st.columns(2)
             with c_org:
-                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=37, step=1)
+                jml_orang_kw = st.number_input("Jumlah Orang", min_value=0, value=0, step=1)
             with c_hrg:
-                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=15000, step=1000)
+                harga_orang_kw = st.number_input("Harga / Orang (Rp)", min_value=0, value=0, step=1000)
             nominal_kwitansi = float(jml_orang_kw * harga_orang_kw)
             st.info(f"Rincian: **{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}** = **{format_rupiah(nominal_kwitansi)}**")
-            rincian_pembayaran_teks = f"{uraian_kegiatan}\n{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"
+            if uraian_kegiatan and (jml_orang_kw > 0 or harga_orang_kw > 0):
+                rincian_pembayaran_teks = f"{uraian_kegiatan}\n{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"
+            elif jml_orang_kw > 0 or harga_orang_kw > 0:
+                rincian_pembayaran_teks = f"{jml_orang_kw} Orang x {format_rupiah(harga_orang_kw)}"
+            else:
+                rincian_pembayaran_teks = uraian_kegiatan
         else:
             jml_orang_kw = 0
             nominal_kwitansi = float(
-                st.number_input("Jumlah Rp", min_value=0.0, value=555000.0, step=5000.0)
+                st.number_input("Jumlah Rp", min_value=0.0, value=0.0, step=5000.0)
             )
             rincian_pembayaran_teks = uraian_kegiatan
 
-        terbilang_otomatis = ((terbilang(nominal_kwitansi) or "Nol") + " Rupiah").strip()
+        terbilang_otomatis = ((terbilang(nominal_kwitansi) or "Nol") + " Rupiah").strip() if nominal_kwitansi > 0 else ""
         banyaknya_uang = st.text_input("Banyaknya Uang", value=terbilang_otomatis)
 
         metode_kw = st.radio(
-            "Metode Bayar", ["Transfer", "QRIS", "Tunai"], index=2, horizontal=True
+            "Metode Bayar", ["Transfer", "QRIS", "Tunai"], index=0, horizontal=True
         )
-        kota_kw = st.text_input("Kota", "Bogor")
+        kota_kw = st.text_input("Kota", "")
         tgl_kw = st.date_input("Tanggal Bukti Transaksi", datetime.today())
         nama_konsumen = st.text_input("Nama Konsumen / Customer", "")
-        nama_penerima_kw = st.text_input("Hormat Kami / Penerima", "Admin KCW")
-        tampilkan_stempel_lunas = st.checkbox("Tampilkan Stempel LUNAS", value=True)
+        nama_penerima_kw = st.text_input("Hormat Kami / Penerima", "")
+        tampilkan_stempel_lunas = st.checkbox("Tampilkan Stempel LUNAS", value=False)
         tampilkan_info_rekening_kw = st.checkbox("Sertakan Info Transfer Bank & QRIS", value=False)
 
     cb_kw_transfer = "&#9745;" if metode_kw == "Transfer" else "&#9744;"
@@ -580,6 +580,7 @@ with tab_bukti:
     konsumen_kw_display = html.escape(nama_konsumen) if nama_konsumen else "............................"
     petugas_kw_display = html.escape(nama_penerima_kw) if nama_penerima_kw else "............................"
     tgl_kw_str = tgl_kw.strftime("%d %B %Y")
+    kota_tgl_kw = f"{html.escape(kota_kw)}, {tgl_kw_str}" if kota_kw else tgl_kw_str
 
     isi_kwitansi = (
         f'<div class="kwitansi-box">'
@@ -606,7 +607,7 @@ with tab_bukti:
         f'<div>'
         f'<div class="kwitansi-row"><div class="kwitansi-label">No.</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{no_kw_display}</div></div>'
         f'<div class="kwitansi-row"><div class="kwitansi-label">Telah terima dari</div><div class="kwitansi-colon">:</div><div class="kwitansi-val">{penerima_kw_display}</div></div>'
-        f'<div class="kwitansi-row"><div class="kwitansi-label">Banyaknya Uang</div><div class="kwitansi-colon">:</div><div class="kwitansi-val kwitansi-terbilang-box">{html.escape(banyaknya_uang)}</div></div>'
+        f'<div class="kwitansi-row"><div class="kwitansi-label">Banyaknya Uang</div><div class="kwitansi-colon">:</div><div class="kwitansi-val kwitansi-terbilang-box">{html.escape(banyaknya_uang) if banyaknya_uang else "&nbsp;"}</div></div>'
         f'<div class="kwitansi-row row-multiline"><div class="kwitansi-label">Untuk Pembayaran</div><div class="kwitansi-colon">:</div><div class="kwitansi-val-multiline">{rincian_kw_display}</div></div>'
         f'</div>'
         f'<div class="kwitansi-ttd-grid">'
@@ -616,7 +617,7 @@ with tab_bukti:
         f'<div>( <strong>{konsumen_kw_display}</strong> )</div>'
         f'</div>'
         f'<div class="kwitansi-ttd-col-kanan">'
-        f'<div style="margin-bottom: 1px;">{html.escape(kota_kw)}, {tgl_kw_str}</div>'
+        f'<div style="margin-bottom: 1px;">{kota_tgl_kw}</div>'
         f'<div>Hormat Kami,</div>'
         f'<div class="kwitansi-ttd-space">{stempel_html}</div>'
         f'<div>( <strong>{petugas_kw_display}</strong> )</div>'
@@ -654,7 +655,7 @@ with tab_bukti:
     .kwitansi-rek-bar { font-size: 7.5px; line-height: 1.15; color: #1e4e8c !important; background-color: #e3f0fc !important; border-radius: 3px; padding: 2px 6px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     """
 
-    safe_filename_kw = f"Bukti_Transaksi_{clean_filename(telah_terima_dari)}_{clean_filename(no_bukti or tgl_kw.strftime('%Y%m%d'))}.pdf"
+    safe_filename_kw = f"Bukti_Transaksi_{clean_filename(telah_terima_dari or 'Customer')}_{clean_filename(no_bukti or tgl_kw.strftime('%Y%m%d'))}.pdf"
 
     with col_k_preview:
         st.header("🧾 2. Preview & Cetak Bukti Transaksi")
