@@ -586,7 +586,7 @@ with tab_bukti:
         f'<div class="kwitansi-box">'
         f'<div class="kwitansi-kop">'
         f'<div class="kwitansi-kop-nama">KAUMPANDAK CITY WATERPARK</div>'
-        f'<div class="kwitansi-kop-alamat">Jl. Setu Sela Rw. 01 Rt. 06 Rt. 03 Karadenan, Cibinong - Bogor.</div>'
+        f'<div class="kwitansi-kop-alamat">Jl. Setu Sela Rw.11 Rt.03 Karadenan, Cibinong - Bogor.</div>'
         f'</div>'
         f'<div class="kwitansi-grid">'
         f'<div class="kwitansi-left">'
