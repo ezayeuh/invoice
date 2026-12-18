@@ -586,7 +586,7 @@ with tab_bukti:
         f'<div class="kwitansi-box">'
         f'<div class="kwitansi-kop">'
         f'<div class="kwitansi-kop-nama">KAUMPANDAK CITY WATERPARK</div>'
-        f'<div class="kwitansi-kop-alamat">Jl. Setu Sela Rw.11 Rt.03 Karadenan, Cibinong - Bogor.</div>'
+        f'<div class="kwitansi-kop-alamat">Jl. Setu Sela Rt. 03 Rw. 11 Karadenan, Cibinong - Bogor.</div>'
         f'</div>'
         f'<div class="kwitansi-grid">'
         f'<div class="kwitansi-left">'
@@ -630,7 +630,7 @@ with tab_bukti:
     )
 
     kwitansi_print_css = """
-    .kwitansi-box { width: 21cm !important; max-width: 21cm !important; padding: 8px 13px; background: #eef6fc !important; border: 1.5px solid #2b6cb0 !important; border-radius: 5px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; display: flex; flex-direction: column; }
+    .kwitansi-box { width: 100% !important; max-width: 100% !important; margin: 0 auto !important; padding: 8px 13px; background: #eef6fc !important; border: 1.5px solid #2b6cb0 !important; border-radius: 5px; font-family: "Segoe UI", Arial, sans-serif; color: #1a365d; display: flex; flex-direction: column; }
     .kwitansi-kop { text-align: center; border-bottom: 1.5px double #2b6cb0 !important; padding-bottom: 3px; margin-bottom: 6px; }
     .kwitansi-kop-nama { font-size: 14px; font-weight: 900; color: #1e4e8c !important; letter-spacing: 0.5px; line-height: 1.15; }
     .kwitansi-kop-alamat { font-size: 8.5px; color: #2c5282 !important; line-height: 1.15; }
@@ -660,6 +660,6 @@ with tab_bukti:
     with col_k_preview:
         st.header("🧾 2. Preview & Cetak Bukti Transaksi")
         render_print_button(
-            isi_kwitansi, safe_filename_kw, kwitansi_print_css, page_padding="3mm 5mm"
+            isi_kwitansi, safe_filename_kw, kwitansi_print_css, page_padding="8mm 10mm"
         )
         st.markdown(isi_kwitansi, unsafe_allow_html=True)
